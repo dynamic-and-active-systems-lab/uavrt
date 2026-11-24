@@ -126,7 +126,7 @@ F1 to F13 are labels for the rows of this table; section 2.3 refers to them.
 | F3 | Each ESC input, at the ESC end of the arm, ×4 | Fair-Rite 5943000501 | 1 | Fitted; keep or remove after test | Stops noise before the arm wiring radiates it. Costs ~12 g at each arm tip | Not yet measured |
 | F4 | PM12S-4A input pair | Fair-Rite 5943000301 (43 toroid) **[USER]** | 2 **[USER: "I think"; confirm]** | Fitted | Switching-regulator noise. Follows Don's UBEC DUO treatment **[DON]** | Not yet measured |
 | F5 | PM12S-4A output pairs (OUT-1 to Cube; OUT-2 to Pi 5) | Fair-Rite 5943000301 **[USER]** | 2 each **[USER: "I think"; confirm]** | Fitted | As above. Don: output-pair cores took 4 dB off the floor **[DON 2026-09-20]** | Not yet measured |
-| F6 | SIYI power lead from PDB | Fair-Rite 5943000301 **[USER]** | 2 **[USER: "I think"; confirm]** | Fitted | SIYI air unit as a source | Not yet measured |
+| F6 | SIYI power lead from PDB | Fair-Rite 5943000301 **[USER]** | 3 **[USER, counted 2026-11-24]** | Fitted | SIYI air unit as a source | Not yet measured |
 | F7 | SIYI UART + S.Bus, one shared core | Fair-Rite 5943000301 (43 toroid) | 3 | Fitted | Both cables run between the same two devices, so sharing is safe | Not yet measured |
 | F8 | CAN-L4-BM CAN lead to Cube, just outside its local shield | Fair-Rite 5943000301 (43 toroid) **[USER]** | 2 **[USER]** | Fitted | Don: this lead left disconnected and un-ferrited raised his floor 12 dB **[DON 2026-09-19]** | Not yet measured |
 | F9 | Here3+ GPS CAN 1 cable at the shield exit, all 4 conductors | 2 × Fair-Rite 0443178181, stacked | 1 each | Fitted | Unshielded cable crossing the vehicle shield; a core is the only boundary filter | Not yet measured |
@@ -372,7 +372,7 @@ the next step.
 
 **Answered 2026-11-10:** the coax choke toroid is Fair-Rite 5943002701, mix 43; see Section 2.4.
 
-1. Confirm the PM12S-4A and SIYI power cores (5943000301) have 2 passes each. Michael believes so.
+1. Confirm the PM12S-4A cores (5943000301) have 2 passes each. Michael believes so. **SIYI core answered 2026-11-24: 3 passes.** HF+ USB cable outside diameter: 4.5 mm **[USER, measured 2026-11-24]**.
 2. Whether to add an antenna-end coax choke, and where, without upsetting the PHW150C's match.
 3. Values of the two input capacitors on each XRotor PRO 50A (read the markings), and the ESCs' PWM switching frequency.
 4. ~~Whether the TFMini-S is inside the shield.~~ **Answered 2026-11-10:** inside, with a port about 20 × 10 mm in the shield over its optics, facing down through the belly pan **[USER, approximate]**. A slot leaks most when its longest side nears half a wavelength, about 1 m at 150 MHz; 20 mm is about 1/50 of that **[REASON]**.

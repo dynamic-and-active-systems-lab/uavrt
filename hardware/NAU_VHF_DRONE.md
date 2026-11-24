@@ -95,7 +95,7 @@ in its section 2.3 under the same label.
 | F3 | Each ESC input at the ESC end, ×4 | 5943000501 toroid | 1 | Fitted; keep only if the test shows a benefit (12 g at each arm tip) | Stops ESC noise before the arm wiring radiates it | Not yet measured |
 | F4 | PM12S-4A input pair | 5943000301 toroid | 2, *unverified* | Fitted | Regulator switching noise, as Don treated his UBEC DUO | Not yet measured |
 | F5 | PM12S-4A output pairs (to the Cube; to the Pi 5) | 5943000301 toroid | 2 each, *unverified* | Fitted | As F4; Don's output cores took 4 dB off his floor | Not yet measured |
-| F6 | SIYI power lead from the distribution board | 5943000301 toroid | 2, *unverified* | Fitted | The SIYI air unit as a source; Don's similar core made no measurable change | Not yet measured |
+| F6 | SIYI power lead from the distribution board | 5943000301 toroid | 3 (counted 2026-11-24) | Fitted | The SIYI air unit as a source; Don's similar core made no measurable change | Not yet measured |
 | F7 | SIYI UART and S.Bus, one shared core | 5943000301 toroid | 3 | Fitted | Same pair of devices, so sharing a core is safe | Not yet measured |
 | F8 | CAN-L4-BM CAN lead to the Cube, just outside the module's wrap | 5943000301 toroid | 2 | Fitted | Don measured 12 dB from this lead on the same module | Not yet measured |
 | F9 | Here3+ GPS cable at the shield exit, all 4 conductors | 2 × 0443178181 snap-on, stacked | 1 each | Fitted | An unshielded cable crossing the shield | Not yet measured |
@@ -108,8 +108,10 @@ Not fitted by decision: the Pi-to-Cube serial link (3–4 cm, too short to radia
 (its cable stays inside the shield),
 and the motor phase wires (Don measured no difference).
 
-**To record when you can:** whether F4 to F6 really have 2 turns; the outside diameter of the
-HF+'s USB cable.
+**Checked 2026-11-24 (Michael, drone open):** F6 has 3 passes, not 2. The battery monitor's cores match
+F1 (5943000501, 2 passes on the battery input) and F8 (5943000301, 2 passes on the CAN data lead); its
+output to the distribution board has no core. The HF+'s USB cable is 4.5 mm in outside diameter.
+**Still to record:** F4 and F5, the PM12S-4A regulator's own input and output cores.
 
 ## Companion computer
 
