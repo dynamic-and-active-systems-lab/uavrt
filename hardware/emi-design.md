@@ -84,7 +84,7 @@ These fill blanks on `NAU_VHF_DRONE.md`. All **[USER]** unless marked.
   - OUT-1 selectable 5/6/7.2/12 V (5 V default), PWM-switchable, default ON. OUT-2 fixed 5 V. Each 4 A continuous, 5 A peak **[DS: Matek]**.
   - Ripple 20 mV (50 V in, 5 V at 4 A) **[DS: Matek]**. This says nothing about 150 MHz noise **[REASON]**.
   - 50 × 32 × 7 mm, 18 g **[DS: Matek]**.
-  - **OUT-2 (fixed 5 V) powers the Pi 5** **[USER]**, so the PM12S-4A is the **Pi 5's supply**. OUT-1 (set to 5 V) powers the Cube Orange+ **[USER, by elimination: both outputs feed only the Cube and the Pi 5]**.
+  - **OUT-2 (fixed 5 V) powers the Pi 5** **[USER]**, so the PM12S-4A is the **Pi 5's supply**. OUT-1 (set to 5 V) powers the Cube Orange+ **[USER, confirmed 2026-11-24]**.
 - **History:** previously a Castle Creations CC BEC 2.0, replaced after the Cumbria fieldwork (November 2025). A colleague reported the Matek UBEC DUO, now discontinued, was quieter in this band. Matek lists the PM12S-4A as its successor. Don's aircraft flies the UBEC DUO **[DON]**.
 - **PDB** feeds the 4 ESCs, the SIYI air unit directly, and the PM12S-4A.
 
