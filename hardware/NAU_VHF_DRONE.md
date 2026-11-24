@@ -93,8 +93,8 @@ in its section 2.3 under the same label.
 | F1 | Battery leads, both together, inside the shield about 1 cm from the XT90 bulkhead | 5943000501 toroid | 2 | Fitted | Keeps noise from inside the shield off the battery leads | Not yet measured |
 | F2 | Each ESC input (DC+, DC−, PWM) where it leaves the fuselage, ×4 | 5943000501 toroid | 2 | Fitted | ESC switching noise; Don fits cores at the same place | Not yet measured |
 | F3 | Each ESC input at the ESC end, ×4 | 5943000501 toroid | 1 | Fitted; keep only if the test shows a benefit (12 g at each arm tip) | Stops ESC noise before the arm wiring radiates it | Not yet measured |
-| F4 | PM12S-4A input pair | 5943000301 toroid | 2, *unverified* | Fitted | Regulator switching noise, as Don treated his UBEC DUO | Not yet measured |
-| F5 | PM12S-4A output pairs (to the Cube; to the Pi 5) | 5943000301 toroid | 2 each, *unverified* | Fitted | As F4; Don's output cores took 4 dB off his floor | Not yet measured |
+| F4 | PM12S-4A input pair | 5943000301 toroid | 3 (counted 2026-11-24) | Fitted | Regulator switching noise, as Don treated his UBEC DUO | Not yet measured |
+| F5 | PM12S-4A output pairs (to the Cube; to the Pi 5) | 5943000301 toroid, one per pair | 3 each (counted 2026-11-24) | Fitted | As F4; Don's output cores took 4 dB off his floor | Not yet measured |
 | F6 | SIYI power lead from the distribution board | 5943000301 toroid | 3 (counted 2026-11-24) | Fitted | The SIYI air unit as a source; Don's similar core made no measurable change | Not yet measured |
 | F7 | SIYI UART and S.Bus, one shared core | 5943000301 toroid | 3 | Fitted | Same pair of devices, so sharing a core is safe | Not yet measured |
 | F8 | CAN-L4-BM CAN lead to the Cube, just outside the module's wrap | 5943000301 toroid | 2 | Fitted | Don measured 12 dB from this lead on the same module | Not yet measured |
@@ -111,7 +111,8 @@ and the motor phase wires (Don measured no difference).
 **Checked 2026-11-24 (Michael, drone open):** F6 has 3 passes, not 2. The battery monitor's cores match
 F1 (5943000501, 2 passes on the battery input) and F8 (5943000301, 2 passes on the CAN data lead); its
 output to the distribution board has no core. The HF+'s USB cable is 4.5 mm in outside diameter.
-**Still to record:** F4 and F5, the PM12S-4A regulator's own input and output cores.
+F4 and F5, the PM12S-4A's input and output cores, have 3 passes each, also counted 2026-11-24. Every
+ferrite's turns are now counted.
 
 ## Companion computer
 
