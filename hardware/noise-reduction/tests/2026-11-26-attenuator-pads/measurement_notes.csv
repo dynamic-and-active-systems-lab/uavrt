@@ -1,0 +1,6 @@
+s2p_filename,cal_thru_s2p_filename,date,component_description,length_cm,connector_a,connector_b,adapters_in_dut_path,cal_location,cal_includes_test_cables,cal_includes_adapters,cal_standards_used,start_mhz,stop_mhz,num_points,ifbw_or_averaging,vna_model,firmware_or_saver_version,notes
+pad_20dB_A_2026-11-26.s2p,thru_calibration_result_2026-11-17.s2p,11/26/26,thru calibration cable to 20dB attenuator,30.4,M-SMA,M-SMA,N/A,VNA,yes,no,kit,100,220,401,default,"Zeenko ZN401, NanoVNA-H4",,
+pad_10dB_A_2026-11-26.s2p,thru_calibration_result_2026-11-17.s2p,11/26/26,thru calibration cable to 10dB attenuator,30.4,M-SMA,M-SMA,N/A,VNA,yes,no,kit,100,220,401,default,"Zeenko ZN401, NanoVNA-H4",,
+pad_30dB_A_2026-11-26.s2p,thru_calibration_result_2026-11-17.s2p,11/26/26,thru calibration cable to 30dB attenuator (A),30.4,M-SMA,M-SMA,N/A,VNA,yes,no,kit,100,220,401,default,"Zeenko ZN401, NanoVNA-H4",,
+pad_30dB_B_2026-11-26.s2p,thru_calibration_result_2026-11-17.s2p,11/26/26,thru calibration cable to 30dB attenuator (B),30.4,M-SMA,M-SMA,N/A,VNA,yes,no,kit,100,220,401,default,"Zeenko ZN401, NanoVNA-H4",,
+thru_check_2026-11-26.s2p,thru_calibration_result_2026-11-17.s2p,11/26/26,thru calibration cable,30.4,M-SMA,M-SMA,N/A,VNA,yes,no,kit,100,220,401,default,"Zeenko ZN401, NanoVNA-H4",,
