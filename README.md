@@ -29,6 +29,7 @@ That clones all twelve component repositories at the branch tips recorded in `ve
 |---|---|
 | [`docs/SOFTWARE_CONTEXT.md`](docs/SOFTWARE_CONTEXT.md) | **The system reference.** Both SDR signal chains, the tunnel protocol, UDP frame formats, build and deploy for every component, known issues. Read before changing anything. |
 | [`docs/CLEANUP_TASK_PLAN.md`](docs/CLEANUP_TASK_PLAN.md) | Consolidation and cleanup work: what is done, what is open, how each step was verified. |
+| [`docs/tags/`](docs/tags/) | Notes on the tags UAV-RT tracks: pulse rates, timing behaviour, and what they mean for the detector settings. |
 | [`CLAUDE.md`](CLAUDE.md) | Context for AI coding agents working in this directory. |
 
 ## What the system is made of

@@ -27,6 +27,7 @@ Tests so far:
 | `tests/2026-11-18-bench-mini-vs-hf/` | Signal-generator calibration of the Airspy Mini and HF+: noise figure, units, strong-signal behaviour. |
 | `tests/2025-11-24-cumbria-mini-choke/` | Cumbria fieldwork, last two flights: Mini inside the shield with the choke. |
 | `tests/2026-11-26-attenuator-pads/` | NanoVNA measurements of the 10, 20 and two 30 dB pads for the signal-generator field tests, and the stack values to use. |
+| `tests/2026-11-27-bench-leakage-threshold/` | Bench work with the Tabor generator: leakage around the pads, the cabled level check, and the drone's detection threshold for the HF+ and the Mini at 10 m (detections start at about 27 dB-Hz pulse power over noise density, every pulse at 31 dB-Hz). |
 | `tests/2025-10-17-antenna-tuning/` | Two flights minutes apart, untrimmed whip then whip trimmed to 160 MHz: 9.4 dB less noise in flight with the trimmed whip. |
 | `tests/2025-03-ponui-usb-ferrites/` | Ponui Day 2 (no USB ferrites) against the later Ponui flights (with them): −10.5 dB in flight, −17 to −20 dB motors off. Also every flight of the trip from the pulse logs, and the cabin captures. |
 
