@@ -71,8 +71,10 @@ up (see `docs/SOFTWARE_CONTEXT.md`, "Timing semantics").
 | Difference between the two intervals in a group, median / largest | 10–41 / **61 ms** | 20–41 / **61 ms** |
 
 1. **The "1.333 s" tags run at about 1.29 s.** The intervals sit between about 1.25 s and 1.34 s,
-   which fits the documented incubating rate (1250 ms) plus a delay of up to about 100 ms. The 2 s
-   tags spread from about 1.90 to 2.14 s.
+   which fits the documented 1250 ms rate plus a delay of up to about 100 ms. These three tags are
+   most likely test tags rather than birds: Michael (2026-11-29) says the birds are unlikely to be
+   incubating in March, and the test tag in the Day 3 recordings (below) runs at this rate. The 2 s
+   tags (birds in the normal state) spread from about 1.90 to 2.14 s.
 2. **The interval changes from one pulse to the next.** Within a group of three, the second interval
    differs from the first by a median of 10–41 ms. That is the per-pulse delay the colleague
    described, and in the detector's terms it is jitter (`tipj`), not uncertainty in the mean
@@ -83,30 +85,48 @@ up (see `docs/SOFTWARE_CONTEXT.md`, "Timing semantics").
    0–120 ms, about a quarter of groups would fall outside a 60 ms limit. (The steps of about 10 ms
    in these numbers are the detector's time resolution.)
 
-### Implications for the TagTracker settings
+### Two tags in the raw Airspy recordings, Ponui Day 3 (added 2026-11-29)
 
-The 2025 settings worked, but they probably dropped some groups. A test should come before any
-change, because widening the timing tolerance also raises the false-alarm rate, or the threshold
-needed to hold it, and so costs a little sensitivity.
+The two recordings from the afternoon of 18 March 2025
+(`2025-03-18-Ponui-Day3-Tues/02-Afternoon_flights/DRONE LOGS/Logs-RawCapture-2025-03-18_04-13-46/`)
+are raw Airspy Mini output, not processed by the Pi. Each is 8 s at 3 MS/s, taken in flights to
+60 ft on the 15 ft coax: `airspy.1.dat` with the snap-on ferrites on the USB cable and `airspy.2.dat`
+without. A test tag was out in a paddock about 100 m from the house. Two pulsed tags show up, about
+240 kHz apart (the recordings do not store the tuned frequency):
 
-- **Centre the intervals on what the tags do:** about 1.29–1.30 s rather than 1.333 s, and about
-  2.03 s for the 2 s rate.
+| | Tag A (+581 kHz from the tuned frequency) | Tag B (+341 kHz) |
+|---|---|---|
+| Pulse width, half power | **16.5–17.0 ms** (13 pulses, both recordings) | **16.6–16.8 ms** (5 pulses) |
+| Intervals | 1270, 1270, 1290, 1310, 1360 ms; 1310, 1360, 1270, 1270, 1290, 1310 ms | 830, 780, 790 ms, and one gap of 3840 ms |
+| Reading | the 1250 ms rate plus 20–110 ms delays; most likely the test tag | the 750 ms (mortality) rate plus 30–80 ms delays; the gap is likely a pause in the data burst |
+| Peak over noise in a 1 kHz band | about 30 dB with ferrites, about 22 dB without | about 23 dB (with ferrites) |
+
+The pulse width is measured after a 1 kHz filter, which widens a pulse by well under 1 ms, so the
+tags send pulses of about 17 ms. Read with `tools/tag_pulse_width.py`.
+
+### Recommended TagTracker settings for March
+
+Not for the November 2026 flight tests, which keep the 2025 settings. Running list of trip changes:
+`docs/trips/2027-03-ponui.md`.
+
+- **Pulse width 17 ms**, not the 20 ms flown in 2025. A 20 ms window over a 17 ms pulse adds 3 ms of
+  noise, about 0.7 dB of sensitivity.
+- **The two rates: normal (2000 ms) and mortality (750 ms)**, instead of 2.000 and 1.333 s. The
+  1250 ms rate is only needed for a test tag running at it.
+- **Centre each interval on the tag's average:** nominal plus about 60 ms, so about 2.06 s and 0.81 s
+  (and about 1.31 s for a test tag at the 1250 ms rate).
 - **Move the tolerance from `tipu` to `tipj`:** for example `tipj` 60 ms and `tipu` 20 ms, against
-  60 and 20 now.
-- **Bench-test it with the Tabor first.** Program its pattern with a random 0–120 ms delay added to
-  each interval. Compare detections and false alarms for the 2025 settings against the new ones, at
-  the threshold levels from the 2026-11-27 bench test.
-- **Mortality rate (750 ms) is not covered.** A tag is set up with two rates, and Ponui used 2.0 s
-  and 1.33 s. Decide before the trip which two to use, or whether to run a second detector for 0.75 s.
-- **Measure the pulse width.** The 20 ms flown was not checked against the tags. The Ponui IQ
-  recordings (Days 2 and 8) contain strong pulses from tags 2, 12 and 24. Those also give every
-  interval, not just the confirmed ones, so they can settle the delay spread without waiting on
-  Wildtech.
+  20 and 60 in 2025. The delays change from pulse to pulse, which is what `tipj` models.
+- **Bench-test both changes with the Tabor first.** Program its pattern with 17 ms pulses and a random
+  0–120 ms delay added to each interval. Compare detections and false alarms for the 2025 settings
+  against the new ones, at the threshold levels from the 2026-11-27 bench test. Widening the timing
+  tolerance raises the false-alarm rate, or the threshold needed to hold it, so it costs a little
+  sensitivity; the test says whether the groups recovered are worth it.
 
 ## Open questions (waiting on colleague / Wildtech)
 
 1. Exact timing spec of the machine channel: step size, range, framing, checksum.
-2. Pulse width (ms) and carrier frequency band of these tags.
+2. ~~Pulse width~~ (about 17 ms, measured from the Day 3 recordings) and carrier frequency band of these tags.
 3. What the "next-higher rate" is for data beeps when the background is already 80 ppm (mortality).
 4. Which firmware version(s) his tags run (sets 8 vs 12 data values and their meaning).
 5. Can we get recorded IQ / audio captures of these tags to test against?
