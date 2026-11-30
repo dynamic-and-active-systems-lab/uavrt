@@ -71,6 +71,12 @@ First guesses, 2026-11-30, in `LIM` at the top of `tools/flight_health.py`. Tigh
 | Pi under-voltage, Pi log stopping before disarm, PX4 losing the Pi | | any |
 | Pi CPU | ≥ 70 °C | |
 
+## Changes to the aircraft
+
+Record every repair, adjustment or reconfiguration in `events.csv`: the date, what changed and the
+effect you expect. The report lists the changes made since the last baseline flight, so the next
+flights confirm (or not) that each fix worked.
+
 ## Reports
 
 `reports/<date>.md`, one per test day. Put the flags at the top of that day's test report as well.
@@ -83,5 +89,8 @@ First guesses, 2026-11-30, in `LIM` at the top of `tools/flight_health.py`. Tigh
 - **2026-11-29, Tucson endurance** (2 flights): yaw imbalance up to +0.24. Pi under-voltage (11 events),
   then the Pi stopped 14.8 min into the 28-minute flight, and PX4 reported losing it. The Cube was
   normal throughout. See that day's endurance test report.
+- **2026-11-30, cause of the yaw imbalance found:** motor 3 tipped 3° and motor 4 tipped 2° about
+  their arm axes, both turning the nose to port, so PX4 ran the counter-clockwise pair harder. The size
+  matches the tilt. Being squared; the next flights should show the split below 0.08 (`events.csv`).
 - **For comparison, Cumbria (November 2025)** read +0.02 to +0.04 in yaw. It is not in the history, since
   the motor outputs and battery source have been reconfigured since.

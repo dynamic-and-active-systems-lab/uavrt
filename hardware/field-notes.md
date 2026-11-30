@@ -11,7 +11,7 @@ green while TagTracker is receiving heartbeats from the controller program on th
 under-voltage or thermal throttling. "No Tag" inside the box only means no tag is selected; it has
 nothing to do with the colour.
 
-Red has had four different causes so far.
+Red has had five different causes so far.
 
 | Order | Cause | How to tell | Fix | First seen |
 |---|---|---|---|---|
@@ -19,6 +19,7 @@ Red has had four different causes so far.
 | 2 | **The Pi cannot hear the flight controller.** On a fresh Pi 5 install, the serial port name the controller opens points at the debug connector instead of the pins wired to the Pixhawk. | The controller log (`~/MavlinkTagController.log`) stops at `Waiting for autopilot heartbeat...`. | Add `dtparam=uart0_console` to the Pi's boot configuration. See problem 3 in `pi5-troubleshooting.md`, and MavlinkTagController2 issue #187. | 2026-11-02 |
 | 3 | **The controller has not heard the ground station.** It sends TagTracker nothing at all until it has received a heartbeat from a ground station, and it only accepts ground station system ID 255. | The log shows `Found autopilot` but never `Found gcs - sysid: 255`. | Check that the radio forwards the ground station's messages to the Pi: in PX4, forwarding must be on for the SIYI air unit's port (TELEM1, `MAV_0_FORWARD`), not just for the Pi's (TELEM2, `MAV_1_FORWARD`). Both were 1 in the 2026-11-14 PX4 log. Check that TagTracker's ground station system ID is 255. | Not yet seen. Read from the controller source (`controller/Connection.cpp`) in September 2026; recheck it against the current code. |
 | 4 | **TagTracker and the controller speak different protocol versions.** The tunnel protocol is the shared definition of every message between them; both programs pin a version, and they must match exactly. A heartbeat with the wrong version is ignored, so the bar stays red even though heartbeats arrive. | TagTracker shows a "Controller protocol mismatch" message once per app start, naming both version numbers. | Rebuild whichever side is older so both pin the same protocol commit. | 2026-09-30, when a TagTracker build from 2026-09-24 (version 5) met a controller just updated to version 7. |
+| 5 | **The Pi has lost power.** Orange first: the Pi reports under-voltage in its heartbeat. Then red when it stops. | The controller log shows `CPU throttle flags changed: NONE -> UNDERVOLTAGE` repeatedly, then simply ends with no shutdown message. The PX4 log has `Connection to mission computer lost`. The flight-health report flags both. | Feed the Pi from its own regulator: the Castle 10 A BEC, as used up to Cumbria. Check the 5 V at the Pi's GPIO header (pin 2 or 4 to pin 6) under load with detection running. | 2026-11-29, Tucson endurance test: PM12S-4A OUT-2 could not hold the Pi up; the Pi stopped 14.8 min into a 28-minute flight. |
 
 On 2026-09-30 the version check came first in the investigation because the controller had just
 been updated. When nothing has changed on either side, start at row 1.
@@ -67,3 +68,15 @@ To confirm the detector is running rather than stuck, look at its log on the Pi:
 segment with "No pulses detected" and a processing time well under a second. On the HF+ its
 threshold and score values print as 0.000000; that is expected, because the HF+ noise floor is about
 10,000 times lower than the Airspy Mini's and the values are too small for six decimal places.
+
+## The motors are unbalanced in yaw
+
+The flight-health report flags a yaw split: the counter-clockwise pair (motors 1 and 2) running
+higher than the clockwise pair (3 and 4), or the reverse, by a steady amount in hover. That means the
+airframe has a steady twist that PX4 is correcting, and it costs the busiest motors headroom.
+
+| Order | Cause | How to tell | Fix | First seen |
+|---|---|---|---|---|
+| 1 | **A motor tipped about its arm axis.** Tilting a motor sideways to its arm turns part of its thrust into a yaw torque, with the whole arm as the lever, so a few degrees is enough. Twisted arms or motor mounts are the usual cause, often after the arms are worked on. | Angle gauge on each motor, square to the arm. Which way the split points tells which pair's tilt is to blame: the pair the controller slows down. | Square the motors; tighten the arm clamps; paint-pen witness marks across each clamp. Hover and rerun the flight-health check: the split should fall below 0.08. | 2026-11-30: motor 3 tipped 3° and motor 4 tipped 2°, both turning the nose to port; split +0.16 to +0.24 from 2026-11-14 (0.02 at Cumbria). |
+| 2 | **A prop problem**: mismatched, damaged, or not seated. | Compare the props side by side; check each is fully seated and the right way up. | Replace or reseat. | Not yet seen. |
+| 3 | **ESCs not calibrated together.** | Usually shows as one motor high or low, not a matched pair. | Recalibrate all four ESCs together (PWM). | Not yet seen. |

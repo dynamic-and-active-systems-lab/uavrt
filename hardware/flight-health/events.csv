@@ -1,0 +1,3 @@
+date,event,expected_effect
+2026-11-30,"Motor 3 (CW, front left) found tipped 3° about its arm axis toward the tail and motor 4 (CW, back right) 2° toward the nose; both to be squared to their arms (Michael)","Yaw split should fall from about +0.2 to below 0.08 (Cumbria: 0.02); busiest motor in hover drops by about 0.1"
+2026-11-30,"Pi to be powered from the Castle 10 A BEC again; PM12S-4A OUT-2 moved to the Cube's POWER2 as a redundant supply (planned)","No Pi under-voltage events; Cube 5 V unchanged"

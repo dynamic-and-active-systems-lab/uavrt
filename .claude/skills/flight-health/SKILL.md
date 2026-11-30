@@ -24,7 +24,9 @@ spots one flight at a time. Full procedure, column meanings and limits: `hardwar
    cause. Say whether each one is new or was already in the baseline, and whether it is growing.
    - Put the flags at the top of any test report written for that day.
    - Mention configuration-change notes, since they make comparisons across the change approximate.
-5. **Commit** `history.csv`, `configs.json` and the report with the day's other work. Michael pushes.
+5. **Record changes.** When Michael reports a repair or adjustment, add it to
+   `hardware/flight-health/events.csv` with the effect expected; the next report checks it.
+6. **Commit** `history.csv`, `configs.json` and the report with the day's other work. Michael pushes.
 
 Notes:
 - **Hover thrust and motor numbers depend on the motor output mapping and battery settings.** Treat jumps

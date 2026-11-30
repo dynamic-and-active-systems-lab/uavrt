@@ -19,6 +19,15 @@ part's label when you have one.
 | Props | 18×6.1 | One of MAD's recommended sizes for the 300 KV version. Material and folding or fixed: *not recorded*. |
 | Battery | 6S LiPo: one 16000 mAh pack, or 2–4 × 4500 mAh packs in parallel | The 4500 mAh packs are for trips where the batteries fly as luggage: each is 99.9 Wh (4.5 Ah × 22.2 V nominal). Confirmed by Michael 2026-11-03. Pack makes: *not recorded*. |
 
+**Motor alignment.** Motor 3 (clockwise, front left) was found tipped 3° about its arm axis toward the
+tail, and motor 4 (clockwise, back right) 2° about its arm axis toward the nose (Michael, 2026-11-30).
+Both tilts turn the nose to port. To hold heading, PX4 ran the two counter-clockwise motors about 0.2
+higher than the clockwise pair in every hover from 2026-11-14 onward, a thrust split of roughly ±30%
+that cost the busiest motors 0.1–0.15 of headroom. At Cumbria (November 2025) the split was 0.02. A
+3° and 2° tilt predicts about the size seen, so these two motors probably explain all of it. The tilt
+most likely came in when the arms were worked on for the ESC-end ferrites and the rewiring. See
+`flight-health/` for the measurements and `field-notes.md` for how to check.
+
 ## Flight controller
 
 | Item | Part | Notes |
@@ -145,6 +154,9 @@ ferrite's turns are now counted.
 Started 2026-11-20; add to it as problems turn up.
 
 - All four SIYI air unit antennas fitted and seated (`siyi-link-debug-2026-11-20.md`).
+- After any work on the arms or motors: each motor square to its arm (angle gauge on the motor
+  bell or mount), and the paint-pen witness marks across the arm clamps (once added) still lined up. A few degrees
+  of tilt about the arm axis shows up as a motor imbalance in the flight-health report.
 - For noise tests: keep the detector recording about 30 s after landing, and leave the antenna
   alone during that time (`noise-reduction/report/`, planned tests).
 

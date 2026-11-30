@@ -14,7 +14,9 @@ Usage (from the hub root):
   python3 tools/flight_health.py report --since YYYY-MM-DD [--until YYYY-MM-DD] [--out report.md]
 ingest adds or replaces one row per armed segment in hardware/flight-health/history.csv; report compares
 the flights in the date range with every earlier flight in the history (the baseline) and writes markdown.
-Procedure and the meaning of every column: hardware/flight-health/README.md.
+Procedure and the meaning of every column: hardware/flight-health/README.md. Changes made to the aircraft
+go in hardware/flight-health/events.csv (date, event, expected effect); the report lists those since the
+last baseline flight so their effect can be checked.
 Written 2026-11-30.
 """
 import argparse, csv, datetime as dt, glob, hashlib, json, os, re, sys
@@ -23,7 +25,7 @@ warnings.filterwarnings("ignore", category=RuntimeWarning)
 
 HUB = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 FH = os.path.join(HUB, "hardware", "flight-health")
-HIST = os.path.join(FH, "history.csv"); CONFIGS = os.path.join(FH, "configs.json")
+HIST = os.path.join(FH, "history.csv"); CONFIGS = os.path.join(FH, "configs.json"); EVENTS = os.path.join(FH, "events.csv")
 UTC = dt.timezone.utc
 
 # ---------------------------------------------------------------- limits (first guesses, 2026-11-30)
@@ -323,6 +325,13 @@ def cmd_report(a):
             F("NOTE", "configuration changed since the last baseline flight (comparisons across it are approximate): " + ", ".join(f"{k} {c0.get(k)}→{c1.get(k)}" for k in sorted(set(c0) | set(c1)) if c0.get(k) != c1.get(k)))
     order = {"ALERT": 0, "WARN": 1, "NOTE": 2}; flags.sort(key=lambda x: (order[x[0]], x[1]))
     L += ["## Flags", ""] + ([f"- **{l}** {n}: {m}" for l, n, m in flags] or ["- None."]) + [""]
+    if os.path.exists(EVENTS):
+        last = max((b["start_utc"][:10] for b in base), default="0000")
+        upto = max(h["start_utc"][:10] for h in new); ev = [e for e in csv.DictReader(open(EVENTS)) if last <= e["date"] <= upto]
+        if ev:
+            L += ["## Changes to the aircraft since the last baseline flight", "",
+                  "From `hardware/flight-health/events.csv`. Check each expected effect against the flags and the table.", ""]
+            L += [f"- **{e['date']}** {e['event']}. Expected: {e['expected_effect']}." for e in ev] + [""]
     show = [("armed_min", "Armed (min)", 1), ("hover_thrust", "Hover thrust", 3), ("hover_thrust_23v", "Hover thrust at 23 V", 3),
             ("batt_v_hover", "Battery in hover (V)", 2), ("motor1", "Motor 1", 2), ("motor2", "Motor 2", 2), ("motor3", "Motor 3", 2), ("motor4", "Motor 4", 2),
             ("yaw_split", "Yaw split", 2), ("pitch_split", "Pitch split", 2), ("roll_split", "Roll split", 2), ("motor_p99_hover", "Busiest motor, p99", 2),
