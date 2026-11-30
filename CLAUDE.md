@@ -129,6 +129,15 @@ obvious from the source.
 | `PRIVATE/PROJECT_CONTEXT.md` | Program and proposal history. Not needed for code work. |
 | `uavrt_postflight/CLAUDE.md` | That repo's own hazards and working notes. |
 
+
+## Standing rule: flight health on every new set of flight logs
+
+Whenever new drone flight data arrives (PX4 `.ulg`, ground-station `.tlog`, or the Pi's
+`MavlinkTagController.log*`), run the flight-health check: `.claude/skills/flight-health/SKILL.md`,
+details in `hardware/flight-health/README.md`. Do it even when the logs were shared for another
+question. Report the ALERT and WARN flags to Michael first, and put them at the top of that day's
+test report. Started 2026-11-30.
+
 ---
 
 ## Open questions — consolidation in progress
