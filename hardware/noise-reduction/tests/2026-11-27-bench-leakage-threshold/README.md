@@ -14,4 +14,4 @@ the measured attenuators in `../2026-11-26-attenuator-pads/`.
 drone's settings). `threshold_analysis.py` produced the threshold results. It reads the drone and
 ground-station logs, which stay in the data folder
 (`FLIGHT_TESTING_DATA/2026-11-27-Bench_Leakage_and_Levels/`, with the IQ captures of the first two
-tests); run it from the `DRONE_SIGNAL_DETECTION-EVENING` folder there.
+tests); run it from the `03_DETECTION_THRESHOLD` folder there (renamed from `DRONE_SIGNAL_DETECTION-EVENING` on 2026-11-30, when the data folder was sorted into subfolders; see `DATA_FOLDER_INDEX.md`). The report `Bench_RF_Test_Report_2026-11-27.pdf` summarises all three tests.

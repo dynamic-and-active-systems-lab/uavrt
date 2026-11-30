@@ -78,3 +78,7 @@ bias cancels. "Above own floor" is how far the noise sits above the receiver's o
 - **Generator level accuracy** and the 0.6 dB path loss are each good to a few tenths of a dB; they
   affect both receivers equally, so the comparison between them is tighter than the absolute
   numbers.
+
+## Report for Don Gagne (2026-11-30)
+
+`Mini_vs_HF_Bench_Tests_2026-11.pdf` combines this test with the 2026-11-27 bench tests: why we ran them, the setups, the Mini spreading a strong tone across the channel, and the detection threshold. The interactive HTML version (zoomable graphs) is in the data folder, `FLIGHT_TESTING_DATA/2026-11-18-Office_HF_v_Mini_Testing/`, with its build script in `REPORT_MINI_VS_HF/`.

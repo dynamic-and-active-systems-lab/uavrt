@@ -65,15 +65,19 @@
 <!-- RECEIVE SIDE -->
 <text x="40" y="530" class="h" fill="#2a62a8">Receive side (stays the same for every step)</text>
 <!-- whip -->
-<line x1="1100" y1="300" x2="1100" y2="430" stroke="#2a62a8" stroke-width="4"/>
-<rect x="1088" y="430" width="24" height="18" fill="#2a62a8"/>
+<rect x="1084" y="300" width="32" height="290" fill="#f3f3f3" stroke="#999" stroke-width="1.2"/>
+<text x="1100" y="578" text-anchor="middle" class="s" font-size="10">PVC</text>
+<rect x="1088" y="310" width="24" height="16" fill="#2a62a8"/>
+<line x1="1100" y1="326" x2="1100" y2="466" stroke="#2a62a8" stroke-width="4"/>
+<path d="M1093,458 L1100,472 L1107,458" fill="#2a62a8"/>
+<text x="1120" y="470" class="s">tip (down)</text>
 <text x="1120" y="320" class="t">Rx: PHW150C</text>
 <text x="1120" y="338" class="s">whip, 160.45</text><text x="1120" y="354" class="s">MHz (drone's),</text>
 <text x="1120" y="370" class="s">hung tip-down inside</text><text x="1120" y="386" class="s">a PVC pipe 1.93 m</text><text x="1120" y="402" class="s">(6 ft 4 in) tall</text>
 
 <!-- coax down to choke -->
-<path d="M1100,448 L1100,600 L960,600" class="coax"/>
-<text x="975" y="590" class="s">15 ft RG-316 (≈1.4 dB)</text>
+<path d="M1100,310 L1100,294 L1066,294 L1066,600 L960,600" class="coax"/>
+<text x="975" y="622" class="s">15 ft RG-316 (≈1.4 dB)</text>
 <rect x="840" y="575" width="120" height="50" rx="25" class="rx"/>
 <text x="900" y="597" text-anchor="middle" class="t">Choke (F10)</text>
 <text x="900" y="613" text-anchor="middle" class="s">12 turns, 5943002701</text>
@@ -98,8 +102,8 @@
 <!-- distances -->
 
 <text x="760" y="104" class="t">Tabor sits at the stub (88 cm cable), so about 10 m from the Rx whip</text>
-<path d="M845,330 L1094,330" class="dim"/>
-<text x="905" y="322" class="t" font-weight="bold">10 m between antennas</text>
+<path d="M845,330 L1060,330" class="dim"/>
+<text x="872" y="322" class="t" font-weight="bold">10 m between antennas</text>
 
 <!-- step table -->
 <text x="40" y="745" class="h">Captures as run (HF+, 20 s each; results in README_leakage_results.md)</text>
