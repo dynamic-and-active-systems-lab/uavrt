@@ -37,7 +37,40 @@ Details from Wildtech/DOC documentation (they fill in the email):
 - Typical values: days since change of state (e.g. days incubating), days since hatch, activity for each of the last several days, mean activity, and an estimate of remaining battery life.
 - DOC's manual says "up to eight sets of two-digit numbers," which matches the email. Some firmware (a dual-incubating rowi/Haast version) sends **12** values, with ~3 s gaps between digit groups.
 
-## Machine-readable channel (unconfirmed)
+## Interval scheme from Stephen (email to Michael, 2026-12-01)
+
+The transmitters have four modes: a double pulse (unlikely to be heard) and the three below. Each
+interval between pulses is one of a fixed set of values, in milliseconds:
+
+| Mode | Range | Steps of 10 ms, except | Values (11 each) | Middle |
+|---|---|---|---|---|
+| Not nesting | 2000–2140 | without 2010, 2040, 2100, 2130 (with 2070) | 2000, 2020, 2030, 2050, 2060, 2070, 2080, 2090, 2110, 2120, 2140 | 2070 |
+| Nesting | 1250–1390 | without 1260, 1320, 1350, 1380 (with 1290) | 1250, 1270, 1280, 1290, 1300, 1310, 1330, 1340, 1360, 1370, 1390 | 1320 |
+| Mortality | 750–890 | without 790, 820, 850, 870 (with 760) | 750, 760, 770, 780, 800, 810, 830, 840, 860, 880, 890 | 820 |
+
+- **Modes in March.** Stephen expects every bird to be in not-nesting mode in March, and none in
+  mortality. A transmitter that has just been switched on starts in nesting mode for its first few
+  days.
+- **Data burst every 10 minutes.** The transmitter sends: a short pause, then 8 × (m_i beeps, pause,
+  n_i beeps, 5 slow beeps). The 16 numbers (m_i, n_i) describe the bird's activity.
+  - The fast beeps come at the next mode's speed: nesting speed for a not-nesting transmitter, and
+    mortality speed for a nesting one.
+  - With 2–11 beeps per number (the documented count is the digit plus 2), a burst can take a few
+    minutes of every ten.
+- **This replaces the "delays of up to ~120 ms" below.** The spread is 140 ms, in 10 ms steps, drawn
+  from the sets above. Any two consecutive intervals can differ by up to 140 ms.
+
+**Checked against the Ponui 2025 recordings:**
+- **The test tag fits nesting mode.** Its intervals in the Day 3 raw recording were 1270, 1290, 1310
+  and 1360 ms, all in the nesting set, consistent with a newly switched-on transmitter. The tags
+  heard at 1.29 s in the 2025 pulse logs (2, 12, 24) were in nesting mode too.
+- **The 2 s tags match not-nesting mode.** Their median intervals of 2.03–2.06 s fit the not-nesting
+  set's mean of 2.070 s, within the detector's 10 ms time steps.
+- **The second tag in the Day 3 recording was probably mid-burst, not in mortality mode.** Its
+  intervals were 780, 790 and 830 ms, but 790 is not in the mortality set. That fits a nesting-mode
+  transmitter sending its data burst at mortality speed, and so does the 3.8 s gap.
+
+## Machine-readable channel (unconfirmed; superseded by Stephen's scheme above)
 
 - The colleague says **the pauses vary slightly** so machines can read the data faster and more often than the 10-minute human burst. He described the intervals as differing from the nominal rates by **delays of up to ~120 ms**.
 - Unknown: step size, which pulses or pauses carry data, framing/sync, payload, error checking. The scheme is proprietary to Wildtech.
@@ -104,24 +137,36 @@ without. A test tag was out in a paddock about 100 m from the house. Two pulsed 
 The pulse width is measured after a 1 kHz filter, which widens a pulse by well under 1 ms, so the
 tags send pulses of about 17 ms. Read with `tools/tag_pulse_width.py`.
 
-### Recommended TagTracker settings for March
+### Recommended TagTracker settings for March (revised 2026-12-01)
 
 Not for the November 2026 flight tests, which keep the 2025 settings. Running list of trip changes:
 `docs/trips/2027-03-ponui.md`.
 
-- **Pulse width 17 ms**, not the 20 ms flown in 2025. A 20 ms window over a 17 ms pulse adds 3 ms of
-  noise, about 0.7 dB of sensitivity.
-- **The two rates: normal (2000 ms) and mortality (750 ms)**, instead of 2.000 and 1.333 s. The
-  1250 ms rate is only needed for a test tag running at it.
-- **Centre each interval on the tag's average:** nominal plus about 60 ms, so about 2.06 s and 0.81 s
-  (and about 1.31 s for a test tag at the 1250 ms rate).
-- **Move the tolerance from `tipu` to `tipj`:** for example `tipj` 60 ms and `tipu` 20 ms, against
-  20 and 60 in 2025. The delays change from pulse to pulse, which is what `tipj` models.
-- **Bench-test both changes with the Tabor first.** Program its pattern with 17 ms pulses and a random
-  0–120 ms delay added to each interval. Compare detections and false alarms for the 2025 settings
-  against the new ones, at the threshold levels from the 2026-11-27 bench test. Widening the timing
-  tolerance raises the false-alarm rate, or the threshold needed to hold it, so it costs a little
-  sensitivity; the test says whether the groups recovered are worth it.
+| Setting | 2025 | Recommended | Why |
+|---|---|---|---|
+| Pulse width (`tp`) | 20 ms | 17 ms | Measured 16.5–17.0 ms on two tags (Day 3 raw recordings). |
+| Rate 1 (`tip`) | 2.000 s | 2.070 s | Middle of the not-nesting set: the birds' normal mode in March. |
+| Rate 2 (`tip2`) | 1.333 s | 1.320 s | Middle of the nesting set. It catches newly switched-on transmitters, and every not-nesting transmitter's 10-minute data burst. This replaces the mortality rate suggested on 2026-11-29. |
+| Interval uncertainty (`tipu`) | 60 ms | 70 ms (75 with margin) | Each interval is the middle value ±70 ms. |
+| Jitter (`tipj`) | 20 ms | 70 ms (75 with margin) | Consecutive intervals can differ by up to 140 ms. |
+
+**What these settings rest on, and what is still unchecked:**
+- **The 2025 cap is explained if the detector works like this.** Suppose it fits each group of three
+  pulses to one steady interval within `tip` ± `tipu`, and lets each pulse sit up to `tipj` off that
+  grid. Then a group passes only when its two intervals differ by no more than about 2 × `tipj`.
+  With 2025's `tipj` of 20 ms, that is 40 ms plus the detector's 10 ms time steps, which matches the
+  61 ms cap seen in every 2025 log.
+- **Under that model,** 2025 rejected any group whose intervals differed by more than about 60 ms:
+  roughly a third of groups, if consecutive values are independent. 70 ms on both parameters covers
+  all of Stephen's patterns.
+- **The model is inferred, not read from the source.** Confirm it in uavrt_detection's pulse-position
+  search before changing the settings.
+- **Then bench-test it.** Program the Tabor's pattern with intervals drawn from the not-nesting set,
+  with a stretch at nesting speed for a data burst, and 17 ms pulses. Compare detections and false
+  alarms for the 2025 settings against the new ones at the 2026-11-27 threshold levels. Wider
+  tolerances let more noise through, and so cost a little sensitivity.
+- **Mortality mode is not covered.** It isn't expected in March. A third detector could cover it if
+  the Pi has the processing headroom.
 
 ## Open questions (waiting on colleague / Wildtech)
 
