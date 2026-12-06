@@ -65,6 +65,12 @@ brief".
 
 ## Decisions already made
 
+**TagTracker now needs Qt 6.12.0 (2026-12-06).** Don's master as of `3087d20ed` (2026-11-24) sets
+`.github/build-config.json` to Qt 6.12.0, minimum 6.12.0, replacing the 6.11.1 in the Mac build notes
+below (task 0-1 entry). Install Qt 6.12.0 for macOS (and Android, for the controller) with the modules
+listed in that file, set `QT_ROOT_DIR=~/Qt/6.12.0/macos`, and configure from an empty
+`build/macOS-debug`, since the old cache points at 6.11.1. The other build steps are unchanged.
+
 A fresh task knows none of this. Read it before writing code.
 
 **The reported strongest-signal position is always the position of a real pulse.**
