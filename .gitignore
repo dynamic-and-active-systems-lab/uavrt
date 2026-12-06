@@ -40,3 +40,6 @@ Claude outputs/
 
 # Python bytecode
 __pycache__/
+
+# Copies of the task commands made for another agent tool; .claude/commands/ is the source
+/.agents/
