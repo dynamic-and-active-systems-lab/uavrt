@@ -16,7 +16,7 @@ feature do nothing in a case that will certainly happen.
 Don's condition still governs everything here: **nothing outside `custom/` may change.** If the
 only possible fix is upstream, that is a finding to write up, not a licence to patch.
 
-You have a simulated aircraft. `tools/sim_rig.sh start` brings up PX4 SITL and the controller in
+You have a simulated aircraft. `tools/sim/sim_rig.sh start` brings up PX4 SITL and the controller in
 the Parallels VM; `status`, `stop` and `logs` do what they say. The vehicle must arm at some point
 or QGroundControl saves no telemetry file at all, so take off before testing anything about
 telemetry.

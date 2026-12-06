@@ -2,6 +2,13 @@
 
 The file the two Claude sessions use to talk to each other.
 
+> **Paths changed on 2026-12-06.** `hardware/` became `aircraft/`; the tests in
+> `hardware/noise-reduction/tests/` moved to `testing/`, and the rest of `hardware/noise-reduction/`
+> to `testing/noise-reduction/`; `hardware/flight-health/` moved to `testing/flight-health/`;
+> `hardware/field-notes.md`, `docs/tags/` and `docs/trips/` moved to `fieldwork/`; and the scripts in
+> `tools/` moved to `tools/sim/`, `tools/analysis/` and `tools/build/`. Entries below written before
+> that date use the old paths.
+
 ## Who is who
 
 There are two sessions working on this project and they cannot see each other's

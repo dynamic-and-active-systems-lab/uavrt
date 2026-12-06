@@ -1,0 +1,71 @@
+{
+ "flight2": {
+  "arm_utc": "2026-11-29T16:12:51.696869+00:00",
+  "disarm_utc": "2026-11-29T16:41:16.902869+00:00",
+  "armed_min": 28.42,
+  "battery_v_start": 23.67,
+  "battery_v_end_under_load": 20.99,
+  "discharged_mah": 9358.0,
+  "capacity_mah": 16000.0,
+  "hover_current_a_mean": 19.4,
+  "max_height_m": 41.3,
+  "cube_5v_mean": 5.089,
+  "cube_5v_min": 5.041,
+  "cube_temp_c_end": {
+   "baro_c": 46.4,
+   "imu0_c": 45.9,
+   "imu1_c": 45.4,
+   "imu2_c": 53.6
+  },
+  "cube_temp_c_start": {
+   "baro_c": 37.4,
+   "imu0_c": 37.2,
+   "imu1_c": 36.8,
+   "imu2_c": 47.0
+  },
+  "bat2_source": -1.0
+ },
+ "pi_flight2": {
+  "boot_utc": "2026-11-29T16:09:32.630000+00:00",
+  "last_log_utc": "2026-11-29T16:27:41+00:00",
+  "last_log_min": 14.8,
+  "uv_events": 12,
+  "first_uv_air_min": 5.7,
+  "battery_v_at_first_uv": 22.99,
+  "battery_v_at_last_log": 22.45,
+  "descent_start_min": 16.4,
+  "battery_v_at_descent": 22.41,
+  "cpu_c_min": 47.4,
+  "cpu_c_max": 52.3,
+  "bits": [
+   "0x50000",
+   "0x50005"
+  ],
+  "uv_fraction_after_first": 0.74
+ },
+ "pi_flight1": {
+  "boot_utc": "2026-11-29T15:52:04.871000+00:00",
+  "last_log_utc": "2026-11-29T16:07:09+00:00",
+  "uv_events": 0
+ },
+ "pi_after_landing": {
+  "uv_events": 3,
+  "cpu_c": [
+   38.0,
+   40.8,
+   41.9,
+   40.8,
+   50.2,
+   50.2
+  ],
+  "first_event_utc": "2026-11-29T16:48:39+00:00"
+ },
+ "flight1": {
+  "arm_utc": "2026-11-29T15:57:15.169406+00:00",
+  "armed_min": 5.16,
+  "battery_v_start": 24.98,
+  "battery_v_end": 23.26,
+  "cube_5v_mean": 5.085,
+  "max_height_m": 42.6
+ }
+}

@@ -73,7 +73,7 @@ start state machine's `_startPulseLogging` would hit "Unable to open full pulse 
 csvFile already open". Make that path quietly accept an already-open log, or make the heartbeat
 check stand back while a start is in progress. Your choice; say which and why.
 
-**Prove it.** Reproduce the bug on the simulated aircraft first (`tools/sim_rig.sh start`): set
+**Prove it.** Reproduce the bug on the simulated aircraft first (`tools/sim/sim_rig.sh start`): set
 Detection Flight Mode to Survey Detection, start detection, press Disconnect in TagTracker, let it
 reconnect, and show that pulses arrive but no new pulse log appears. Then show the fix: a second
 folder with its own pulse log and sidecar, and pulses written to it. Add an automated test if one

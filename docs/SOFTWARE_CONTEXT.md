@@ -204,7 +204,7 @@ Undocumented anywhere in the repos until now, and easy to get wrong. Each datagr
 Two consequences:
 
 - The detector's staleness check (`uavrt_detection.m:252`) compares packet timestamps against its own expectations. Feeding it old timestamps causes a permanent stale/flush loop with no detections.
-- `data_record.*.bin` recordings contain **only the IQ payload** — `asyncWriteBuff` is fed post-strip `iqData`. Replaying a recording therefore requires synthesising fresh timestamps. `tools/replay_iq_udp.py` does this.
+- `data_record.*.bin` recordings contain **only the IQ payload** — `asyncWriteBuff` is fed post-strip `iqData`. Replaying a recording therefore requires synthesising fresh timestamps. `tools/sim/replay_iq_udp.py` does this.
 
 ## 7. Port Map
 
@@ -403,7 +403,7 @@ They overlap, but they are not equivalent:
 
 ### Empirical baseline — measured 2026-09-01
 
-Captured with `tools/localization_regression.m` under MATLAB R2025a, run twice with only one copy of the shared utilities on the path each time. Outputs in `_baseline/localization_bearing.txt` and `_baseline/localization_utils.txt`.
+Captured with `tools/sim/localization_regression.m` under MATLAB R2025a, run twice with only one copy of the shared utilities on the path each time. Outputs in `_baseline/localization_bearing.txt` and `_baseline/localization_utils.txt`.
 
 | Fixture | utils from `uavrt_bearing` | utils from `uavrt_localization_utils` |
 |---|---|---|
@@ -433,7 +433,7 @@ This is not specific to `uavrt_bearing`. Every MATLAB Coder repo here commits ge
 
 **Worth building:** a freshness check comparing the newest tracked `.m` mtime against the codegen build timestamp, run before any release or flight. It would have caught this in December 2023.
 
-**Current state of `uavrt_bearing` codegen:** does not complete. Two Coder restrictions found and one fixed; the next is the struct/table type conflict at `readpulsecsvtable.m:22-23` versus `:270`. `tools/probe_table_types.m` measures the column types the fix needs. Restoring it is tracked as separate work — the tail is unknown, and it is not a regression from the consolidation.
+**Current state of `uavrt_bearing` codegen:** does not complete. Two Coder restrictions found and one fixed; the next is the struct/table type conflict at `readpulsecsvtable.m:22-23` versus `:270`. `tools/sim/probe_table_types.m` measures the column types the fix needs. Restoring it is tracked as separate work — the tail is unknown, and it is not a regression from the consolidation.
 
 ### What `uavrt_bearing` and `uavrt_localize` actually contain
 

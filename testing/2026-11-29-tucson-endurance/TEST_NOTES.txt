@@ -1,0 +1,15 @@
+1 - Started out with a full battery but realized a few minutes in that I hadn't checked the voltage reading from QGC against a measured value and so I couldn't trust the voltage read in flight. Landed the drone and measured with multimeter and QGC at the same time. Got 25.03 V on QGC and 25.26 V on multimeter. This aligned with subsequent checks that showed voltage on QGC is about 200mV lower which is good as it is conservative. 20261129_160848815_iOS shows the raw voltage measurements and 20261129_161019497_iOS.heic shows the QGC measurements, both before flight. 
+
+2 - loaded fresh battery. Took off. Flew to about 130 ft. Held position. After a little while TagTracker status bar was intermittently showing orange and listing CPU under voltage as the cause. Eventually around minute 18 of the flight it went red and never came back on. At about minute 20, I flew back down to about 6 ft for remainder of flight as a precaution in case the power failure on the RPi cascaded to the flight controller which uses the same power module. It was fine and I landed at 21V on the battery which rebounded to about 21.7V after the motors were disarmed. Total flight time from Arming motors to disarming was 28 min and 27 seconds on my stopwatch
+20261129_161229243_iOS shows the raw voltage measurements and the QGC measurements, both before flight. 20261129_164351413_iOS shows them both after the flight
+
+
+MAVLINKTAGCONTROLLER LOG Notes
+MavlinkTagController.log should be result from reboot to pull the logs. 
+MavlinkTagController.log.1 should be second flight (main)
+MavlinkTagController.log.2 should be first flight
+
+PX4 LOGS
+log_207_2026-11-29-08-57-02.ulg unsure - maybe calibration?
+log_208_2026-11-29-09-02-26.ulg first flight
+log_209_2026-11-29-09-41-18.ulg second main flight

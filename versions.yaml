@@ -9,7 +9,7 @@
 # current-but-unverified one.
 
 verified_on: 2026-09-01
-verified_by: "Regression harness (tools/localization_regression.m) and recorded-IQ replay (tools/replay_iq_udp.py). Not a flight test."
+verified_by: "Regression harness (tools/sim/localization_regression.m) and recorded-IQ replay (tools/sim/replay_iq_udp.py). Not a flight test."
 
 components:
 

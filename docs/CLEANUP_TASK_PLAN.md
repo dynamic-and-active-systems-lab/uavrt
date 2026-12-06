@@ -54,7 +54,7 @@ The repair realigns the signature to the 17 parameters the caller already passes
 
 The broken original is archived at `OLD_CODE/detectorsetting2configstr_BROKEN.m`.
 
-**Verify with:** `tools/test_config_roundtrip.m` — writes a config through `writeToFile`, reads it back with `setFromFile`, and compares every property. Expect `RESULT: PASS`.
+**Verify with:** `tools/sim/test_config_roundtrip.m` — writes a config through `writeToFile`, reads it back with `setFromFile`, and compares every property. Expect `RESULT: PASS`.
 
 Task 3c (deleting the `ros2enable` line from Don's `TagDatabase.cpp`) is unaffected and still stands on its own.
 
@@ -106,7 +106,7 @@ The baseline does **not** require building `MavlinkTagController2`, a Pi, an SDR
 
 | Path | What |
 |---|---|
-| `tools/replay_iq_udp.py` | Replays a recording over UDP, paced at the configured sample rate |
+| `tools/sim/replay_iq_udp.py` | Replays a recording over UDP, paced at the configured sample rate |
 | `_baseline/detector.2.baseline.config` | `detector.2.config` with the old `/home/dasl` paths repointed at `_baseline/` |
 | `uavrt_detection/data_for_testing_detection_code/data_record.2.5.bin` | The recording: 272,384 complex samples = exactly 266 frames = 72.6 s at 3750 Hz |
 | `_baseline/thresholds/` | Copy of the 9 cached `.threshold` files, so runs do not write into the repo's test data |
@@ -126,7 +126,7 @@ Recording format confirmed against the source: `fwrite(..., interleaveComplexVec
                       '/Users/mws22/Developer/uavrt/_baseline/thresholds')
       ```
 - [ ] In a terminal, once the detector is listening:
-      `python3 /Users/mws22/Developer/uavrt/tools/replay_iq_udp.py \
+      `python3 /Users/mws22/Developer/uavrt/tools/sim/replay_iq_udp.py \
           /Users/mws22/Developer/uavrt/uavrt_detection/data_for_testing_detection_code/data_record.2.5.bin \
           --port 20000 --fs 3750`
 - [ ] Let it run the full 72.6 s, stop the detector, `diary off`

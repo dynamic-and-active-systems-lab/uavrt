@@ -4,7 +4,7 @@ Single entry point for the UAV-RT wildlife radio-telemetry system (NSF awards 15
 PI: Dr. Michael W. Shafer, Northern Arizona University, Dynamic and Active Systems Lab.
 
 **This directory is itself a git repository** — the hub. It tracks `README.md`, `CLAUDE.md`, `docs/`,
-`tools/`, `versions.yaml` and `bootstrap.sh`. The component repositories sitting beside them are
+`aircraft/`, `testing/`, `fieldwork/`, `tools/`, `versions.yaml` and `bootstrap.sh`. The component repositories sitting beside them are
 **gitignored**: each keeps its own history and pushes to its own remote. `bootstrap.sh` clones them
 from `versions.yaml`. Do not add them as submodules; that was considered and rejected.
 
@@ -30,10 +30,23 @@ component, and known issues. This file is the index; that file is the reference.
 | `uavrt_localize` | Triangulation from bearings (Lenth 1981). Branch `main`, frozen 2023. **Not reachable from the flight system.** |
 | `uavrt_localization_utils` | Shared MATLAB utilities; a **submodule of `uavrt_localize`**, but `uavrt_bearing` carries diverged copies. Branch `euler_angs`, frozen 2023. |
 | `uavrt_interfaces` | ROS2 message definitions. **Archived on GitHub**; reference only. |
-| `PRIVATE/` | Source documents and the context files. Not code. |
-| `_baseline/` | Regression-test scratch: warm threshold cache, detector config, baseline logs. Not a repo. |
+| `PRIVATE/` | Source documents and the context files. Not code. Ignored. |
+| `_baseline/` | Regression-test scratch: warm threshold cache, detector config, baseline logs. Not a repo. Ignored. |
+| `scratch/` | Ignored working space. `scratch/cable-vna-measurements/` is where NanoVNA-Saver saves sweeps; each test's files are copied into its `testing/` folder. |
 
-Everything above is under version control. `dynamic-and-active-systems-lab/*` is Michael's org;
+Each component above is its own git repository, ignored by the hub.
+
+The hub's own folders (reorganized 2026-12-06; `hardware/` became `aircraft/`, the tests moved to
+`testing/`, and `docs/tags`, `docs/trips` and `hardware/field-notes.md` moved to `fieldwork/`;
+older entries in `docs/TASK_COMMS.md` use the old paths):
+
+| Folder | What it is |
+|---|---|
+| `docs/` | Software documentation and session coordination; `docs/archive/` for superseded documents |
+| `aircraft/` | The tracking drone: `NAU_VHF_DRONE.md`, `emi-design.md`, radio-link and Pi debugging |
+| `testing/` | One folder per test (`INDEX.md` lists them; `DATA_CONVENTIONS.md` says how to file one), plus `noise-reduction/` and `flight-health/` |
+| `fieldwork/` | `field-notes.md` (diagnosis guides), `checklists/`, `trips/`, `tags/` |
+| `tools/` | `sim/` (simulation, replay, regression, codegen diagnostics), `analysis/` (measurement and log analysis), `build/`, `components_status.sh` | `dynamic-and-active-systems-lab/*` is Michael's org;
 `DonLakeFlyer/*` is Don Gagne, an **unpaid volunteer collaborator** — his repos take pull requests,
 not direct pushes.
 
@@ -41,8 +54,9 @@ not direct pushes.
 
 ## Rules
 
-1. **Both SDR chains are supported.** Airspy Mini (what Michael flies) and Airspy HF+ (what Don
-   develops on). Never propose removing the Mini path.
+1. **Both SDR chains are supported.** Airspy Mini and Airspy HF+. Michael has flown the HF+ since
+   November 2026, after the bench tests in `testing/2026-11-18-bench-mini-vs-hf/`; Don develops on
+   the HF+. Never propose removing the Mini path.
 2. **Both antenna types are supported.** Directional (Telonics RA-23K/RA-2AK, mounted close, better
    gain and directionality, mature triangulation) and omnidirectional (hanging monopole 5 m below,
    ~10 dB quieter, better close-in pinpointing). They are a deliberate trade-off, each with its own
@@ -56,8 +70,9 @@ not direct pushes.
    the shared header defining every message TagTracker and the controller exchange. It is **no
    longer a git submodule in either repo** — both fetch it through CPM at a pinned commit. Compare
    the `GIT_TAG` under `NAME TunnelProtocol` in `TagTracker/custom/CMakeLists.txt` against the one
-   in `MavlinkTagController2/CMakeLists.txt`. Both are currently `8f39f958`, tunnel protocol version 7, since 2026-09-30. The older `81ed30ac` is
-   version 5 and is wrong for current code. If those two lines
+   in `MavlinkTagController2/CMakeLists.txt`. On GitHub both pinned `66f6d24e`, tunnel protocol version 11, as of 2026-11-29; local
+   copies may be older (`tools/components_status.sh` shows how far). Version 7 was `8f39f958`, version 5
+   `81ed30ac`. If those two lines
    differ, the GCS and the aircraft silently disagree about the wire format. The
    `custom/tunnel-protocol/` directory still present in a TagTracker working tree is an untracked
    leftover clone, not the copy the build uses.
@@ -87,10 +102,10 @@ with no SDR, no Pi and no channelizer.
 
 | Tool | Purpose |
 |---|---|
-| `tools/sim_rig.sh` | Starts, stops and reports on the whole simulated aircraft in the Parallels VM: PX4 SITL plus `MavlinkTagController2 --simulator`, each in its own tmux session. `start`, `stop`, `status`, `logs`. **Use this before reaching for hardware.** |
-| `tools/replay_iq_udp.py` | Replays a `data_record.*.bin` over UDP, synthesising the per-datagram timestamp and pacing at the configured rate |
-| `tools/summarize_detections.py` | Extracts run-invariant detection results from a diary log; diffs two runs |
-| `tools/test_config_roundtrip.m` | Verifies `DetectorConfig` write/read symmetry |
+| `tools/sim/sim_rig.sh` | Starts, stops and reports on the whole simulated aircraft in the Parallels VM: PX4 SITL plus `MavlinkTagController2 --simulator`, each in its own tmux session. `start`, `stop`, `status`, `logs`. **Use this before reaching for hardware.** |
+| `tools/sim/replay_iq_udp.py` | Replays a `data_record.*.bin` over UDP, synthesising the per-datagram timestamp and pacing at the configured rate |
+| `tools/sim/summarize_detections.py` | Extracts run-invariant detection results from a diary log; diffs two runs |
+| `tools/sim/test_config_roundtrip.m` | Verifies `DetectorConfig` write/read symmetry |
 
 Reference baseline: **51 pulses over 18 segments** from `data_record.2.5.bin`, in
 `_baseline/baseline_before.txt`. Threshold generation is stochastic on a cache miss — always run
@@ -103,7 +118,8 @@ Procedure is in `docs/CLEANUP_TASK_PLAN.md`, Task 0.
 Two Claude sessions work on this project and cannot see each other's conversation.
 
 The **planning session** is the one Michael talks to, running in Cowork. It writes the
-plans and the task briefs and keeps the documents in `docs/`. It reaches this repository
+plans and the task briefs and keeps the documents in `docs/`, `aircraft/`, `testing/` and
+`fieldwork/`. It reaches this repository
 through a network mount, so large git commands are slow there, and it cannot build the
 app or push to GitHub.
 
@@ -126,6 +142,9 @@ obvious from the source.
 | `docs/TASK_COMMS.md` | How the two sessions talk, and what has already been decided. |
 | `docs/WRITING_RULES.md` | How to write anything a person will read. |
 | `docs/CLEANUP_TASK_PLAN.md` | Cleanup work: what is done, what is open, and the verification procedure. |
+| `testing/INDEX.md` | Every bench and flight test, its result, and where its raw data is. |
+| `aircraft/NAU_VHF_DRONE.md` | The tracking drone as built. |
+| `fieldwork/README.md` | Field diagnosis guides, checklists, trip plans and tag notes. |
 | `PRIVATE/PROJECT_CONTEXT.md` | Program and proposal history. Not needed for code work. |
 | `uavrt_postflight/CLAUDE.md` | That repo's own hazards and working notes. |
 
@@ -134,9 +153,16 @@ obvious from the source.
 
 Whenever new drone flight data arrives (PX4 `.ulg`, ground-station `.tlog`, or the Pi's
 `MavlinkTagController.log*`), run the flight-health check: `.claude/skills/flight-health/SKILL.md`,
-details in `hardware/flight-health/README.md`. Do it even when the logs were shared for another
+details in `testing/flight-health/README.md`. Do it even when the logs were shared for another
 question. Report the ALERT and WARN flags to Michael first, and put them at the top of that day's
 test report. Started 2026-11-30.
+
+## Standing rule: check the components before a test series
+
+Run `tools/components_status.sh` (with `--pi` from the Mac) before a test series, after pulling any
+component, and before debugging anything that might be a version mismatch. Record the commits the Pi
+and the controller actually ran in that test day's README (`testing/DATA_CONVENTIONS.md`). Update
+`versions.yaml`'s `verified` commits only after a combination has worked in a test. Started 2026-12-06.
 
 ---
 
@@ -144,9 +170,11 @@ test report. Started 2026-11-30.
 
 These are unresolved and a session should not assume an answer.
 
-1. **HF+ support for `uavrt_detection`.** The detector currently works with the Mini's 3750 SPS.
-   Supporting the HF+ needs either `airspy_channelize` extended to handle both sample rates, or
-   `airspyhf_channelize` finished and tested. Neither has been done.
+1. **HF+ support for `uavrt_detection`: single channel works; more is open.** Updated 2026-12-06:
+   MavlinkTagController2 now runs the HF+ through its own path (`airspyhf_zeromq_rx` →
+   `airspyhf_decimator`, 3840 samples/s into `uavrt_detection`). It has been flown since 2026-11-14,
+   but only one tag at a time. More channels on the HF+ would need either `airspy_channelize`
+   extended to the HF+ rate, or `airspyhf_channelize` finished and tested. Neither has been done.
 2. **Duplication within the directional localization family.** See `SOFTWARE_CONTEXT.md` §9b before
    touching any of it. The four bearing/localization implementations are **two families matched to the
    two antennas**, and both families stay. The real problems are narrower: `uavrt_bearing` forked the

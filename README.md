@@ -4,7 +4,16 @@ Open-source uncrewed aerial radio telemetry for wildlife tracking. A drone carri
 
 Developed at Northern Arizona University's [Dynamic and Active Systems Lab](https://github.com/dynamic-and-active-systems-lab) under NSF awards [1556417](https://www.nsf.gov/awardsearch/show-award?AWD_ID=1556417) and [2104570](https://www.nsf.gov/awardsearch/show-award?AWD_ID=2104570).
 
-**This repository is the starting point.** It holds the system documentation, shared tooling, and a manifest of every component with the versions known to work together. The components themselves live in their own repositories and are cloned here by `bootstrap.sh`.
+**This repository is the starting point.** It holds the system documentation, shared tooling, and a manifest of every component with the versions known to work together. The components themselves live in their own repositories and are cloned here by `bootstrap.sh`. It is also where the project keeps its record of the aircraft, every bench and flight test, and the planning for fieldwork.
+
+| Folder | What it holds |
+|---|---|
+| [`docs/`](docs/) | Software: the system reference, the cleanup plan, the field-review notes, how the sessions work together, the writing rules; superseded documents in `docs/archive/` |
+| [`aircraft/`](aircraft/) | The tracking drone: parts, power, wiring, shielding and ferrites, and the radio-link and Pi debugging |
+| [`testing/`](testing/) | One folder per bench or flight test, indexed in [`testing/INDEX.md`](testing/INDEX.md); the receiver-noise study; the flight-health history. Raw data stays in OneDrive (`FLIGHT_TESTING_DATA`) |
+| [`fieldwork/`](fieldwork/) | Field diagnosis guides, checklists, trip plans and tag notes |
+| [`tools/`](tools/) | `sim/` for simulation, replay and regression; `analysis/` for measurement and log analysis; `build/`; `components_status.sh` |
+| `versions.yaml`, `bootstrap.sh` | The component manifest and the script that clones it |
 
 ---
 
@@ -29,7 +38,9 @@ That clones all twelve component repositories at the branch tips recorded in `ve
 |---|---|
 | [`docs/SOFTWARE_CONTEXT.md`](docs/SOFTWARE_CONTEXT.md) | **The system reference.** Both SDR signal chains, the tunnel protocol, UDP frame formats, build and deploy for every component, known issues. Read before changing anything. |
 | [`docs/CLEANUP_TASK_PLAN.md`](docs/CLEANUP_TASK_PLAN.md) | Consolidation and cleanup work: what is done, what is open, how each step was verified. |
-| [`docs/tags/`](docs/tags/) | Notes on the tags UAV-RT tracks: pulse rates, timing behaviour, and what they mean for the detector settings. |
+| [`testing/INDEX.md`](testing/INDEX.md) | Every bench and flight test, with its result in one line and where its raw data is. |
+| [`aircraft/NAU_VHF_DRONE.md`](aircraft/NAU_VHF_DRONE.md) | The tracking drone as built. |
+| [`fieldwork/`](fieldwork/) | Field diagnosis guides, checklists, the next trip's plan, and notes on the tags UAV-RT tracks. |
 | [`CLAUDE.md`](CLAUDE.md) | Context for AI coding agents working in this directory. |
 
 ## What the system is made of
@@ -80,11 +91,19 @@ The detector reads channelized IQ from a UDP port, so a recorded flight can be r
 
 | Tool | Purpose |
 |---|---|
-| `tools/replay_iq_udp.py` | Replays a recording over UDP with correct framing and timestamps |
-| `tools/summarize_detections.py` | Extracts run-invariant detection results from a log; diffs two runs |
-| `tools/localization_regression.m` | Bearing and localization regression against the shipped fixtures |
-| `tools/test_config_roundtrip.m` | Detector config write/read symmetry |
-| `tools/diagnose_bearing_codegen.m`, `tools/probe_table_types.m` | MATLAB Coder diagnostics |
+| `tools/sim/sim_rig.sh` | The whole simulated aircraft in a VM: PX4 SITL plus `MavlinkTagController2 --simulator`, with TagTracker on the Mac |
+| `tools/sim/replay_iq_udp.py` | Replays a recording over UDP with correct framing and timestamps |
+| `tools/sim/summarize_detections.py` | Extracts run-invariant detection results from a log; diffs two runs |
+| `tools/sim/localization_regression.m` | Bearing and localization regression against the shipped fixtures |
+| `tools/sim/test_config_roundtrip.m` | Detector config write/read symmetry |
+| `tools/sim/diagnose_bearing_codegen.m`, `tools/sim/probe_table_types.m` | MATLAB Coder diagnostics |
+
+## Keeping the components current
+
+`tools/components_status.sh` fetches every component and prints one line per repository: its branch,
+how far it is behind or ahead of GitHub, local changes, and whether it is the commit `versions.yaml`
+records as known to work. With `--pi` it also lists what the drone's Pi has checked out. Run it
+before a test series and after pulling.
 
 ## Published work
 
