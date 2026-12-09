@@ -3,9 +3,11 @@
 # Flight simulation rig, driven from the Mac.
 #
 #   tools/sim/sim_rig.sh start [preset]   start PX4 SITL and the tag controller in the VM
-#   tools/sim/sim_rig.sh stop             stop both, leaving nothing running
+#   tools/sim/sim_rig.sh start external [scenario]
+#                                         the same, with uavrt_sim's injector as the IQ source
+#   tools/sim/sim_rig.sh stop             stop everything, leaving nothing running
 #   tools/sim/sim_rig.sh status           what is running in the VM, and whether the Mac hears it
-#   tools/sim/sim_rig.sh logs [px4|controller] [lines]
+#   tools/sim/sim_rig.sh logs [px4|controller|injector] [lines]
 #
 # The aircraft side (PX4 SITL, MavlinkTagController2 --simulator and everything it
 # spawns) runs in the Parallels VM under tmux, so it outlives this command.
@@ -16,6 +18,15 @@
 #   strong (default), moderate, marginal, below-marginal, silent, competing, power-line
 # Simulator scenarios, used only if no tags are uploaded:
 #   weak, noise-only, two-tags, distant, dropout, gap, rate-switch
+# external [scenario]: no iq_simulator.py; uavrt_sim's SITL injector publishes the
+#   IQ from its link model and the scenario's tag (default scenario
+#   scenarios/sitl-graythwaite.yaml in the VM's uavrt_sim checkout), and PX4's
+#   home moves to the scenario's take-off point. Needs the controller built from
+#   task w1-6's branch external-iq-source. sim_rig_vm.sh says what else it sets up.
+#   The injector's truth log is in the VM under ~/uavrt-rig/logs/<start>/injector/.
+#   To fly a line over the tag and detect without TagTracker, in the VM:
+#     cd ~/uavrt-rig/repos/uavrt_sim && .venv/bin/python -m uavrt_sim.sitl gcs \
+#         scenarios/sitl-graythwaite.yaml --mavlink udpout:127.0.0.1:18590 --out <folder>
 #
 # The VM is reached with `ssh $UAVRT_VM` (default parallels@10.211.55.3), which
 # must work without a password prompt; see the "uavrt-vm" entry in ~/.ssh/config.
@@ -45,7 +56,7 @@ REMOTE_SCRIPT='uavrt-rig/bin/sim_rig_vm.sh'   # relative to the VM user's home
 
 SSH=(ssh -o BatchMode=yes -o ConnectTimeout=5 "$VM")
 
-usage() { sed -n '3,8p' "$0"; exit 2; }
+usage() { sed -n '3,10p' "$0"; exit 2; }
 
 case "${1:-}" in
     start|stop|status|logs) ;;
