@@ -5,13 +5,16 @@
 # ~/uavrt-rig/bin/ in the VM and calls it over ssh.
 #
 #   sim_rig_vm.sh start [preset]   start PX4 SITL and the tag controller
-#   sim_rig_vm.sh stop             stop both, and every process they spawned
+#   sim_rig_vm.sh start external [scenario]
+#                                  the same with uavrt_sim's injector as the IQ source
+#   sim_rig_vm.sh stop             stop everything, and every process it spawned
 #   sim_rig_vm.sh status           report what is actually running
-#   sim_rig_vm.sh logs [px4|controller] [lines]
+#   sim_rig_vm.sh logs [px4|controller|injector] [lines]
 #
 # The rig lives in ~/uavrt-rig:
 #   repos/MavlinkTagController2  controller checkout the rig runs (built there)
 #   repos/uavrt_detection        symlink to ~/repos/uavrt_detection
+#   repos/uavrt_sim              uavrt_sim checkout with its .venv (external only)
 #   px4/                         PX4 working directory (parameters, .ulg logs)
 #   logs/<start time>/           px4.log and controller.log for each start
 #   Logs/                        the controller's own logs (it writes to $HOME/Logs)
@@ -20,6 +23,25 @@
 # from $HOME/repos/..., so this makes it use the rig's checkout, leaves
 # ~/repos/MavlinkTagController2 untouched, and confines its log pruning to
 # the rig's own Logs folder.
+#
+# external: MavlinkTagController2 --simulator external (task w1-6's option,
+# branch external-iq-source) runs the decimator and detectors but not Don's
+# iq_simulator.py; uavrt_sim's SITL injector publishes the IQ instead, from its
+# link model, the scenario's tag and the drone's pose. The rig then also
+#   - puts PX4's home at the scenario's take-off point (its site's reference
+#     point, at the elevation model's ground height there);
+#   - gives the injector its own PX4 MAVLink stream: UDP 14590 -> 14591,
+#     onboard mode, forwarding on, position and attitude at 50 Hz;
+#   - opens a second ground-station link on UDP 18590 for the scripted ground
+#     station (python -m uavrt_sim.sitl gcs), so it works while TagTracker holds
+#     18570. PX4 allows six MAVLink instances and SIH starts five, so the
+#     camera-payload link (UDP 14280), unused in SIH, is stopped to make room;
+#   - writes the injector's truth log and detection events to
+#     logs/<start time>/injector/.
+# One-time setup for external, besides the controller branch:
+#   git clone https://github.com/dynamic-and-active-systems-lab/uavrt_sim ~/uavrt-rig/repos/uavrt_sim
+#   cd ~/uavrt-rig/repos/uavrt_sim && python3.12 -m venv .venv && .venv/bin/pip install -e . pyzmq pymavlink
+#   and the scenario's elevation tiles in ~/uavrt_sim_data (uavrt_sim's docs/INTERFACES.md, section 7).
 
 set -uo pipefail
 
@@ -31,6 +53,11 @@ LOG_ROOT="$RIG/logs"
 
 PX4_SESSION="rig-px4"
 CTL_SESSION="rig-controller"
+INJ_SESSION="rig-injector"
+
+SIM="$RIG/repos/uavrt_sim"
+SIM_PY="$SIM/.venv/bin/python"
+DEFAULT_SCENARIO="scenarios/sitl-graythwaite.yaml"   # relative to $SIM
 
 # Flagstaff, as in Michael's Gazebo runs.
 HOME_LAT=35.178148
@@ -75,7 +102,7 @@ controller_pid() {
 rig_pids() {
     px4_pid
     local pid
-    for pid in $(pgrep -f "$MTC/|$RIG/repos/uavrt_detection/" 2>/dev/null); do
+    for pid in $(pgrep -f "$MTC/|$RIG/repos/uavrt_detection/|$SIM/" 2>/dev/null); do
         [ "$pid" = "$$" ] && continue
         case "$(cat "/proc/$pid/comm" 2>/dev/null)" in tmux*) continue ;; esac
         echo "$pid"
@@ -117,13 +144,44 @@ check_prereqs() {
         || die "the rig's Python environment cannot import numpy, scipy and zmq"
 }
 
+# What external needs beyond check_prereqs: a controller with the option, the
+# injector's checkout and environment, and the scenario.
+check_external_prereqs() {
+    local scenario="$1"
+    grep -q -a "Waiting for external IQ" "$MTC/build/controller/MavlinkTagController2" \
+        || die "the rig's controller has no --simulator external. Build task w1-6's branch external-iq-source in $MTC (git fetch it, git checkout it, make controller decimator)"
+    [ -x "$SIM_PY" ] || die "no uavrt_sim environment at $SIM_PY (see the one-time setup at the top of this script)"
+    "$SIM_PY" -c 'import uavrt_sim.sitl.live, zmq, pymavlink' 2>/dev/null \
+        || die "uavrt_sim's environment cannot import the injector, pyzmq and pymavlink (pip install -e $SIM pyzmq pymavlink)"
+    (cd "$SIM" && [ -f "$scenario" ]) || die "no scenario $scenario (relative to $SIM, or absolute)"
+}
+
+# Start one more PX4 MAVLink instance, unless its port is already bound.
+px4_mavlink() {
+    local port="$1"; shift
+    udp_bound "$port" && return 0
+    (cd "$PX4_DIR" && "$PX4_BUILD/bin/px4-mavlink" "$@") >/dev/null 2>&1
+}
+
 cmd_start() {
-    local preset="${1:-strong}"
-    case " $LEVEL_PRESETS $SCENARIO_PRESETS " in
+    local preset="${1:-strong}" scenario="${2:-}"
+    case " $LEVEL_PRESETS $SCENARIO_PRESETS external " in
         *" $preset "*) ;;
-        *) die "unknown preset '$preset'. Signal levels: $LEVEL_PRESETS. Scenarios (used only with no tags uploaded): $SCENARIO_PRESETS" ;;
+        *) die "unknown preset '$preset'. Signal levels: $LEVEL_PRESETS. Scenarios (used only with no tags uploaded): $SCENARIO_PRESETS. Or external [scenario], for uavrt_sim's injector" ;;
     esac
     check_prereqs
+    local mode="$preset"
+    if [ "$preset" = external ]; then
+        scenario="${scenario:-$DEFAULT_SCENARIO}"
+        check_external_prereqs "$scenario"
+        mode="external $scenario"
+        local home
+        home=$(cd "$SIM" && "$SIM_PY" -m uavrt_sim.sitl home "$scenario" 2>/dev/null | tail -1)
+        read -r HOME_LAT HOME_LON HOME_ALT <<< "$home"
+        [ -n "${HOME_ALT:-}" ] || die "could not work out PX4's home from $scenario: run $SIM_PY -m uavrt_sim.sitl home $scenario in $SIM to see why"
+    elif [ -n "$scenario" ]; then
+        die "only external takes a scenario"
+    fi
 
     local foreign
     foreign=$(foreign_pids | sort -u | tr '\n' ' ')
@@ -132,9 +190,13 @@ cmd_start() {
     if has_session "$CTL_SESSION"; then
         local running
         running=$(cat "$RIG/preset" 2>/dev/null)
-        if [ "$running" != "$preset" ]; then
+        if [ "$running" != "$mode" ]; then
             die "the rig is already running with preset '$running'. Stop it first to change preset."
         fi
+    fi
+    if has_session "$PX4_SESSION" && [ -f "$RIG/px4_home" ] \
+        && [ "$(cat "$RIG/px4_home")" != "$HOME_LAT $HOME_LON $HOME_ALT" ]; then
+        die "PX4 is running with its home at $(cat "$RIG/px4_home"), not $HOME_LAT $HOME_LON $HOME_ALT. Stop the rig first."
     fi
 
     local logdir
@@ -154,6 +216,7 @@ cmd_start() {
         # -w keeps PX4's parameters and flight logs in the rig's own directory
         # rather than the build's rootfs, which Michael's Gazebo runs use.
         mkdir -p "$PX4_DIR"
+        echo "$HOME_LAT $HOME_LON $HOME_ALT" > "$RIG/px4_home"
         tmux new-session -d -s "$PX4_SESSION" -c "$PX4_DIR" \
             "env PX4_SIM_MODEL=sihsim_quadx PX4_SIMULATOR=sihsim \
                  PX4_HOME_LAT=$HOME_LAT PX4_HOME_LON=$HOME_LON PX4_HOME_ALT=$HOME_ALT \
@@ -172,10 +235,39 @@ $(tail -15 "$logdir/px4.log")"
     done
     udp_bound 14580 || die "PX4 did not open its onboard MAVLink port 14580 within 30 s. See $logdir/px4.log"
 
+    if [ "$preset" = external ]; then
+        px4_mavlink 18590 stop -u 14280
+        px4_mavlink 18590 start -u 18590 -r 400000 -f
+        if ! udp_bound 14590; then
+            px4_mavlink 14590 start -u 14590 -r 400000 -f -m onboard -o 14591
+            (cd "$PX4_DIR" && "$PX4_BUILD/bin/px4-mavlink" stream -u 14590 -s ATTITUDE -r 50 \
+                && "$PX4_BUILD/bin/px4-mavlink" stream -u 14590 -s GLOBAL_POSITION_INT -r 50) >/dev/null 2>&1
+        fi
+        udp_bound 14590 || die "PX4 did not open the injector's MAVLink port 14590. See $logdir/px4.log"
+        if has_session "$INJ_SESSION"; then
+            echo "Injector already running (tmux session $INJ_SESSION)"
+        else
+            ss -Hltn "sport = :5555" 2>/dev/null | grep -q . \
+                && die "something already holds TCP port 5555 (another IQ publisher): $(ss -Hltnp 'sport = :5555' 2>/dev/null)"
+            tmux new-session -d -s "$INJ_SESSION" -c "$SIM" \
+                "env OPENBLAS_CORETYPE=ARMV8 $SIM_PY -m uavrt_sim.sitl run $scenario --out $logdir/injector \
+                     2>&1 | tee -a $logdir/injector.log"
+            echo "Injector starting (tmux session $INJ_SESSION, scenario $scenario)"
+            for i in $(seq 1 120); do
+                grep -q 'publishing on' "$logdir/injector.log" 2>/dev/null && break
+                has_session "$INJ_SESSION" || die "the injector exited during startup. Last lines of $logdir/injector.log:
+$(tail -15 "$logdir/injector.log")"
+                sleep 0.5
+            done
+            grep -q 'publishing on' "$logdir/injector.log" 2>/dev/null \
+                || die "the injector did not start publishing within 60 s. See $logdir/injector.log"
+        fi
+    fi
+
     if has_session "$CTL_SESSION"; then
         echo "Controller already running (tmux session $CTL_SESSION, preset $preset)"
     else
-        echo "$preset" > "$RIG/preset"
+        echo "$mode" > "$RIG/preset"
         tmux new-session -d -s "$CTL_SESSION" -c "$MTC" \
             "env HOME=$RIG OPENBLAS_CORETYPE=ARMV8 \
                  $MTC/build/controller/MavlinkTagController2 --simulator $preset udp://127.0.0.1:14540 \
@@ -212,7 +304,10 @@ cmd_stop() {
     local had=0
     has_session "$CTL_SESSION" && had=1
     has_session "$PX4_SESSION" && had=1
+    has_session "$INJ_SESSION" && had=1
 
+    # The injector first: it closes its truth log on Ctrl-C.
+    stop_session "$INJ_SESSION" C-c 5
     stop_session "$CTL_SESSION" C-c 5
     # PX4 logs everything from boot, a few hundred MB an hour, and flushes
     # it on shutdown; killing it early would truncate the flight log.
@@ -227,7 +322,7 @@ cmd_stop() {
         sleep 1
     done
     pids=$(rig_pids | sort -u | tr '\n' ' ')
-    rm -f "$RIG/preset"
+    rm -f "$RIG/preset" "$RIG/px4_home"
 
     if [ -n "$pids" ]; then
         echo "error: these rig processes survived kill -9: $pids" >&2
@@ -310,6 +405,27 @@ cmd_status() {
         echo "  not running"
     fi
 
+    if has_session "$INJ_SESSION" || udp_bound 14590; then
+        echo "uavrt_sim injector (external):"
+        if has_session "$INJ_SESSION"; then
+            pid=$(pgrep -f "$SIM_PY -m uavrt_sim.sitl run" | head -1)
+            echo "  ${pid:+running, pid $pid, }tmux session $INJ_SESSION, $(cat "$RIG/preset" 2>/dev/null)"
+            if [ -n "$logdir" ] && [ -f "$logdir/injector/truth.csv" ]; then
+                echo "  $(grep -vc '^#' "$logdir/injector/truth.csv" | awk '{print $1 - 1}') pulses in $logdir/injector/truth.csv"
+                echo "  last detection event: $(tail -1 "$logdir/injector/detection_events.jsonl" 2>/dev/null | cut -c1-160)"
+            fi
+        else
+            echo "  not running"
+        fi
+        for port in 14590 18590; do
+            if udp_bound "$port"; then
+                echo "  UDP $port bound$([ $port = 14590 ] && echo " (the injector's PX4 stream, to 14591)" || echo " (second ground-station link, for python -m uavrt_sim.sitl gcs)")"
+            else
+                echo "  UDP $port NOT bound"
+            fi
+        done
+    fi
+
     echo "Detection pipeline (runs only between start and stop detection):"
     local found=0 p
     for p in $(rig_pids); do
@@ -336,8 +452,8 @@ cmd_logs() {
     logdir=$(current_log_dir)
     [ -n "$logdir" ] || die "no rig logs yet"
     case "$which" in
-        px4|controller) tail -n "$lines" "$logdir/$which.log" ;;
-        *) die "logs takes px4 or controller" ;;
+        px4|controller|injector) tail -n "$lines" "$logdir/$which.log" ;;
+        *) die "logs takes px4, controller or injector" ;;
     esac
 }
 
@@ -346,5 +462,5 @@ case "${1:-}" in
     stop)   cmd_stop ;;
     status) cmd_status ;;
     logs)   shift; cmd_logs "$@" ;;
-    *)      sed -n '3,12p' "$0"; exit 2 ;;
+    *)      sed -n '3,14p' "$0"; exit 2 ;;
 esac
