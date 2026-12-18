@@ -162,10 +162,11 @@ positions), `test_fieldreview.py`. The methods and their maths are in
 
 - **Telemetry pairing is merged** (pull request #133, Don's commit `6cdec8e58`). Michael's fork
   still has branches `telemetry-pairing` and `field-review`; both can be deleted.
-- **`uavrt_postflight` `main` is two commits ahead of GitHub**: `e2c47a5` (the signal floor) and
-  `4844f61` (its documentation), written by the previous planning session in September. They are
-  sound and should be pushed. Task `/0-7` is surveying this repository's loose work; check its
-  result before building on top.
+- **`uavrt_postflight` `main` was two commits ahead of GitHub**: `e2c47a5` (the signal floor) and
+  `4844f61` (its documentation), written by the previous planning session in September. They were
+  pushed on 2026-12-18 and are now in the private repository `uavrt_postflight_old`. That day the
+  repository was split: real tag and animal positions and real-flight figures were taken out, and
+  the public `uavrt_postflight` started fresh at `2a44b98`, whose history holds no earlier commit.
 - **Not for this session, but still open:** TagTracker builds on the Mac need Qt 6.12.0; the Pi's
   controller must be updated to the tunnel protocol TagTracker master pins (`66f6d24e`) before
   the next bench test; Don has not yet answered about the detection bars staying blank after

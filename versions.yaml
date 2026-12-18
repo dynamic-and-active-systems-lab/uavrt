@@ -74,8 +74,14 @@ components:
   uavrt_postflight:
     url: https://github.com/dynamic-and-active-systems-lab/uavrt_postflight
     branch: main
-    verified: 0def7d5
-    role: Post-flight analysis, plotting, KMZ export
+    verified: 2a44b98
+    role: Post-flight analysis, plotting, KMZ export, and the field review app (app/)
+    note: >-
+      A new repository since 2026-12-18. The old one, with its history, is the
+      private uavrt_postflight_old (it held real tag and animal positions);
+      2a44b98 is the new repository's first commit, the old tree at f921f2b
+      less those positions and the real-flight figures. Its Python tests and
+      the app's tests passed on 2026-12-18; no flight has used it yet.
 
   # --- Reference only, not built --------------------------------------------
   airspy_decimate:
