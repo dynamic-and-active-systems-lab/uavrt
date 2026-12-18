@@ -55,6 +55,17 @@ most likely came in when the arms were worked on for the ESC-end ferrites and th
 | 5 V (OUT-1) | Matek PM12S-4A dual regulator | Cube Orange+. Confirmed by Michael 2026-11-24, drone open. |
 | 5 V (OUT-2) | Matek PM12S-4A dual regulator | Pi 5. The Pi reports under-voltage in its heartbeat (the orange bar), so this rail is visible in TagTracker. |
 
+**Change in progress (Michael, 2026-12-18): three Castle Creations 10 A BECs replace the PM12S-4A.**
+One BEC feeds the Pi 5. One feeds each of the Cube's two power inputs, POWER1 and POWER2, which gives
+the Cube redundant supplies. The reason is the Pi's under-voltage on OUT-2 in the 2026-11-29
+endurance flight (`testing/2026-11-29-tucson-endurance/`). Each BEC gets:
+- a 5943000301 core with two turns on its input pair and another on its output pair;
+- Kapton, then Titan RF tape. Where the tape is bonded to ground is still to be settled.
+
+Battery voltage and current still reach the Cube over CAN from the CAN-L4-BM, so taking the
+PM12S-4A out does not affect battery monitoring. The diagram and table above show the old
+arrangement until the change is flown.
+
 The PM12S-4A replaced a Castle Creations CC BEC 2.0 after the Cumbria fieldwork (November 2025). A colleague reported the Matek UBEC DUO, now
 discontinued, was quieter at VHF; Matek lists the PM12S-4A as its successor. It is a different
 design and its noise is not yet measured.
