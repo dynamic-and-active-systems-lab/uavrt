@@ -73,6 +73,9 @@ for a in "$@"; do args+=" $(printf '%q' "$a")"; done
 # to TagTracker (default 10.211.55.2, in sim_rig_vm.sh).
 envs=""
 [ -n "${UAVRT_GCS_IP:-}" ] && envs="UAVRT_GCS_IP=$(printf '%q' "$UAVRT_GCS_IP") "
+# UAVRT_SIM_TX_LATLON: the simulated transmitter's fixed "lat,lon" (default
+# 400 m north of home, in sim_rig_vm.sh; "none" for the old per-start placement).
+[ -n "${UAVRT_SIM_TX_LATLON:-}" ] && envs+="UAVRT_SIM_TX_LATLON=$(printf '%q' "$UAVRT_SIM_TX_LATLON") "
 "${SSH[@]}" "mkdir -p ~/uavrt-rig/bin && cat > ~/$REMOTE_SCRIPT && chmod +x ~/$REMOTE_SCRIPT && $envs~/$REMOTE_SCRIPT$args" < "$VM_SCRIPT"
 rc=$?
 

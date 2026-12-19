@@ -44,6 +44,14 @@ HOME_ALT=2100
 # sim_rig.sh passes UAVRT_GCS_IP through when it is set on the Mac.
 GCS_IP="${UAVRT_GCS_IP:-10.211.55.2}"
 
+# A fixed simulated transmitter, "lat,lon". Without it iq_simulator places
+# the transmitter 4 km from wherever the drone is when detection starts, a
+# new place for every start. Needs iq_simulator's --tx-latlon (local branch
+# sim-fixed-tx in the rig's checkout, 2026-12-19). sim_rig.sh passes it
+# through; "none" turns it off.
+TX_LATLON="${UAVRT_SIM_TX_LATLON:-35.181741,-111.656720}"   # 400 m north of home
+[ "$TX_LATLON" = none ] && TX_LATLON=""
+
 # numpy's OpenBLAS picks SME kernels on the M4, which fault inside the VM
 # ("Illegal instruction"). Force the plain ARMv8 kernels.
 export OPENBLAS_CORETYPE=ARMV8
@@ -201,10 +209,10 @@ $(tail -15 "$logdir/px4.log")"
     else
         echo "$preset" > "$RIG/preset"
         tmux new-session -d -s "$CTL_SESSION" -c "$MTC" \
-            "env HOME=$RIG OPENBLAS_CORETYPE=ARMV8 \
+            "env HOME=$RIG OPENBLAS_CORETYPE=ARMV8 UAVRT_SIM_TX_LATLON=$TX_LATLON \
                  $MTC/build/controller/MavlinkTagController2 --simulator $preset udp://127.0.0.1:14540 \
                  2>&1 | tee -a $logdir/controller.log"
-        echo "Controller starting (tmux session $CTL_SESSION, preset $preset)"
+        echo "Controller starting (tmux session $CTL_SESSION, preset $preset, transmitter ${TX_LATLON:-placed from the drone at each detection start})"
     fi
 
     for i in $(seq 1 20); do
