@@ -300,6 +300,13 @@ always visible. A test asserts it on a two-lobe surface whose second lobe sits e
 window edge. The operator can still raise the floor past a lobe by hand; the marker is drawn
 regardless of the floor and the report says the shape underneath is hidden.
 
+**2026-12-19, decided by Michael: pulses logged at exactly the same position are merged into one
+point at their mean signal strength (in dB)** before the surface is triangulated, in
+`analysis.build_grid` and in the field review app. Before, the triangulation kept one of them and
+which one depended on qhull's internals. On the seventeen validation cases no strongest-signal
+position moved, so every distance to a tag above stands; the gradient bearing moved by up to 0.9°
+and Cumbria 09:35 tag 42 now reports three lobes, not two.
+
 ---
 
 ## 7. Delivering it in TagTracker
