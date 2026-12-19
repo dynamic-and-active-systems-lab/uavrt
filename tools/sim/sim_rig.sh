@@ -10,7 +10,10 @@
 # The aircraft side (PX4 SITL, MavlinkTagController2 --simulator and everything it
 # spawns) runs in the Parallels VM under tmux, so it outlives this command.
 # TagTracker runs on the Mac and finds the vehicle by its usual UDP auto-connect
-# on port 14550: PX4's ground station link broadcasts there across the LAN.
+# on port 14550. PX4's ground station link only broadcasts, which did not reach
+# TagTracker (2026-12-18), so start also opens a second PX4 link sending straight
+# to the Mac's 14550: UAVRT_GCS_IP sets the Mac's address as the VM sees it
+# (default 10.211.55.2).
 #
 # Presets. Signal levels, applied to the tags TagTracker uploads:
 #   strong (default), moderate, marginal, below-marginal, silent, competing, power-line
@@ -66,7 +69,11 @@ fi
 # script from stdin, then the installed copy runs with the arguments.
 args=""
 for a in "$@"; do args+=" $(printf '%q' "$a")"; done
-"${SSH[@]}" "mkdir -p ~/uavrt-rig/bin && cat > ~/$REMOTE_SCRIPT && chmod +x ~/$REMOTE_SCRIPT && ~/$REMOTE_SCRIPT$args" < "$VM_SCRIPT"
+# UAVRT_GCS_IP: the Mac's address as the VM sees it, for PX4's direct link
+# to TagTracker (default 10.211.55.2, in sim_rig_vm.sh).
+envs=""
+[ -n "${UAVRT_GCS_IP:-}" ] && envs="UAVRT_GCS_IP=$(printf '%q' "$UAVRT_GCS_IP") "
+"${SSH[@]}" "mkdir -p ~/uavrt-rig/bin && cat > ~/$REMOTE_SCRIPT && chmod +x ~/$REMOTE_SCRIPT && $envs~/$REMOTE_SCRIPT$args" < "$VM_SCRIPT"
 rc=$?
 
 # From the Mac's side: is PX4's broadcast arriving where TagTracker listens?

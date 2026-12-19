@@ -37,6 +37,13 @@ HOME_LAT=35.178148
 HOME_LON=-111.656720
 HOME_ALT=2100
 
+# The Mac, as the VM sees it over Parallels' shared network. PX4's own GCS
+# link (instance #0, UDP 18570) only broadcasts, and with broadcast off in
+# this build TagTracker on the Mac never heard it. start adds a second link
+# that sends straight to the Mac's 14550, where TagTracker listens.
+# sim_rig.sh passes UAVRT_GCS_IP through when it is set on the Mac.
+GCS_IP="${UAVRT_GCS_IP:-10.211.55.2}"
+
 # numpy's OpenBLAS picks SME kernels on the M4, which fault inside the VM
 # ("Illegal instruction"). Force the plain ARMv8 kernels.
 export OPENBLAS_CORETYPE=ARMV8
@@ -172,6 +179,23 @@ $(tail -15 "$logdir/px4.log")"
     done
     udp_bound 14580 || die "PX4 did not open its onboard MAVLink port 14580 within 30 s. See $logdir/px4.log"
 
+    # The direct link to TagTracker on the Mac (see GCS_IP), added once per
+    # PX4 start: -u 14590 is its local port, -o 14550 TagTracker's, -t the
+    # Mac, -f forwards messages between links. 14590 bound means it is up.
+    if ! udp_bound 14590; then
+        tmux send-keys -t "=$PX4_SESSION:" \
+            "mavlink start -x -u 14590 -o 14550 -t $GCS_IP -r 4000000 -f" Enter
+        for i in $(seq 1 10); do
+            udp_bound 14590 && break
+            sleep 0.5
+        done
+        udp_bound 14590 || echo "warning: PX4's link to the Mac ($GCS_IP:14550) did not open; TagTracker may not connect. See $logdir/px4.log" >&2
+    fi
+    # On 2026-12-18 the Mac had lost its route to the VM until the VM sent it
+    # a packet; one ping restores it. The Mac's firewall may not answer, and
+    # need not: the packet going out is what matters.
+    ping -c 1 -W 1 "$GCS_IP" >/dev/null 2>&1 || true
+
     if has_session "$CTL_SESSION"; then
         echo "Controller already running (tmux session $CTL_SESSION, preset $preset)"
     else
@@ -260,9 +284,15 @@ cmd_status() {
         echo "  not running"
     fi
     local port
-    for port in 18570 14580; do
+    local what
+    for port in 18570 14590 14580; do
+        case $port in
+            18570) what=' (GCS link; broadcasts to port 14550 on the LAN until a ground station answers)' ;;
+            14590) what=" (direct link to TagTracker at $GCS_IP:14550)" ;;
+            14580) what=' (onboard link, the controller talks to it from 14540)' ;;
+        esac
         if udp_bound "$port"; then
-            echo "  UDP $port bound$([ $port = 18570 ] && echo ' (GCS link; broadcasts to port 14550 on the LAN until a ground station answers)' || echo ' (onboard link, the controller talks to it from 14540)')"
+            echo "  UDP $port bound$what"
         else
             echo "  UDP $port NOT bound"
         fi
@@ -275,10 +305,13 @@ cmd_status() {
         tmux send-keys -t "=$PX4_SESSION:" "mavlink status" Enter 2>/dev/null
         sleep 1
         local link
-        link=$(tmux capture-pane -p -J -t "=$PX4_SESSION:" -S -300 2>/dev/null \
-            | awk '/^instance #0/{b=""; f=1} /^instance #1/{f=0} f{b=b $0 "\n"} END{printf "%s", b}')
-        if echo "$link" | grep -q 'GCS heartbeat valid'; then
-            echo "  a ground station is connected now, at $(echo "$link" | awk '/partner IP/{print $3}')"
+        # The latest report, from its last "instance #0"; the partner IP of
+        # every link (#0, or the direct link) whose GCS heartbeat is valid.
+        link=$(tmux capture-pane -p -J -t "=$PX4_SESSION:" -S -400 2>/dev/null \
+            | awk '/^instance #0/{b=""} {b=b $0 "\n"} END{printf "%s", b}' \
+            | awk '/^instance #/{v=0} /GCS heartbeat valid/{v=1} v && /partner IP/{print $3}')
+        if [ -n "$link" ]; then
+            echo "  a ground station is connected now, at $(echo $link)"
         else
             echo "  no ground station on the GCS link right now"
         fi
