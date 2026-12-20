@@ -307,6 +307,17 @@ which one depended on qhull's internals. On the seventeen validation cases no st
 position moved, so every distance to a tag above stands; the gradient bearing moved by up to 0.9°
 and Cumbria 09:35 tag 42 now reports three lobes, not two.
 
+**2026-12-20, Michael: files and bearings are chosen separately** (field review app, prototype;
+restore point tag `before-file-selection` in uavrt_postflight). What the map draws is one pulse
+log at a time: tapping a session folder opens its newest pulse log, a file opens that file, and
+< > on the map steps through the folder. Which bearings make a position estimate is a *bearing
+set*, chosen on a Bearings screen from every on-board bearing in the copied sessions, because
+bearings are combined across flights and sessions (fly, land, move, fly again). A set names its
+bearings by session folder, tag and time, so it survives restarts and refreshes, and reports a
+bearing it can no longer find instead of dropping it. When a new bearing for the active set's tag
+arrives, the app asks whether to add it, start a new set, or leave it. Before this, opening any
+file drew every rotation and bearing of its session, which read as the wrong file's data.
+
 ---
 
 ## 7. Delivering it in TagTracker
