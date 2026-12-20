@@ -146,7 +146,7 @@ obvious from the source.
 | `aircraft/NAU_VHF_DRONE.md` | The tracking drone as built. |
 | `fieldwork/README.md` | Field diagnosis guides, checklists, trip plans and tag notes. |
 | `PRIVATE/PROJECT_CONTEXT.md` | Program and proposal history. Not needed for code work. |
-| `uavrt_postflight/CLAUDE.md` | That repo's own hazards and working notes. |
+| `uavrt_postflight/CLAUDE.md` | That repo's own hazards and working notes, and its rule that `README.md` (and its screenshots) change in the same commit as any user-visible feature, platform, build step or file format. |
 
 
 ## Standing rule: flight health on every new set of flight logs
