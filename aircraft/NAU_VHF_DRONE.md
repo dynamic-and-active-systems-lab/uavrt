@@ -17,7 +17,7 @@ part's label when you have one.
 | Motors | MAD 5008 300 KV | ×4. MAD lists 25.5 A maximum current, 602 W maximum power and 3.8 kg maximum thrust per motor for the 300 KV version, which it specifies for 6S. Manufacturer's figures, not measured on this aircraft. |
 | ESCs | Hobbywing XRotor PRO 50A | ×4, at the motors on the arm tips. 50 A continuous, 100 A peak, 4–6S, no BEC (Hobbywing). Driven by PWM, not DShot; Don measured DShot raising his in-flight floor about 3 dB. The signal ground wires are cut at both ends to break a ground loop, so the signal returns on DC−. Each has two input capacitors; values *not recorded*. Inputs are 12 AWG. |
 | Props | 18×6.1 | One of MAD's recommended sizes for the 300 KV version. Material and folding or fixed: *not recorded*. |
-| Battery | 6S LiPo: one 16000 mAh pack, or 2–4 × 4500 mAh packs in parallel | The 4500 mAh packs are for trips where the batteries fly as luggage: each is 99.9 Wh (4.5 Ah × 22.2 V nominal). Confirmed by Michael 2026-11-03. Pack makes: *not recorded*. |
+| Battery | 6S: one Aurelia Long-Endurance 16000 mAh Li-ion pack (1,510 g), or 2–4 × Tattu 4500 mAh LiPo packs (TAA45006S25X6) in parallel | The 4500 mAh packs are for trips where the batteries fly as luggage: each is 99.9 Wh (4.5 Ah × 22.2 V nominal). Confirmed by Michael 2026-11-03. The Aurelia is Li-ion according to Aurelia's product page, so it should be landed at a lower voltage than a LiPo; how low is not yet tested (`fieldwork/trips/2027-03-ponui.md`, "Batteries"). |
 
 **Motor alignment.** Motor 3 (clockwise, front left) was found tipped 3° about its arm axis toward the
 tail, and motor 4 (clockwise, back right) 2° about its arm axis toward the nose (Michael, 2026-11-30).
@@ -44,27 +44,39 @@ most likely came in when the arms were worked on for the ESC-end ferrites and th
 ```
 6S battery → XT90 bulkhead → Matek CAN-L4-BM (battery + only) → PDB → 4× XRotor PRO 50A ESCs
                                                                    ├→ SIYI air unit (direct)
-                                                                   └→ Matek PM12S-4A ─┬→ OUT-1 (5 V) → Cube Orange+
-                                                                                       └→ OUT-2 (5 V) → Pi 5
+                                                                   ├→ Castle 10 A BEC → Cube Orange+ POWER1
+                                                                   ├→ Castle 10 A BEC → Cube Orange+ POWER2
+                                                                   └→ Castle 10 A BEC → Pi 5
 ```
 
 | Rail | Source | Feeds |
 | --- | --- | --- |
 | Battery (6S, see [Airframe](#airframe)) | Matek CAN-L4-BM battery monitor | Reports voltage and current to the Cube over CAN; passes battery power to the power distribution board. 150 A continuous, 204.8 A burst (Matek). The same module Don flies. |
-| Battery (6S) | Power distribution board | 4× ESCs; SIYI air unit (no regulator); PM12S-4A input |
-| 5 V (OUT-1) | Matek PM12S-4A dual regulator | Cube Orange+. Confirmed by Michael 2026-11-24, drone open. |
-| 5 V (OUT-2) | Matek PM12S-4A dual regulator | Pi 5. The Pi reports under-voltage in its heartbeat (the orange bar), so this rail is visible in TagTracker. |
+| Battery (6S) | Power distribution board | 4× ESCs; SIYI air unit (no regulator); the three BECs |
+| 5 V, Cube main | Castle Creations 10 A BEC (010-0004-00) | Cube Orange+ POWER1 |
+| 5 V, Cube redundant | Castle Creations 10 A BEC | Cube Orange+ POWER2 |
+| 5 V, Pi | Castle Creations 10 A BEC | Pi 5. The Pi reports under-voltage in its heartbeat (the orange bar), so this rail is visible in TagTracker. |
 
-**Change in progress (Michael, 2026-12-18): three Castle Creations 10 A BECs replace the PM12S-4A.**
-One BEC feeds the Pi 5. One feeds each of the Cube's two power inputs, POWER1 and POWER2, which gives
-the Cube redundant supplies. The reason is the Pi's under-voltage on OUT-2 in the 2026-11-29
-endurance flight (`testing/2026-11-29-tucson-endurance/`). Each BEC gets:
-- a 5943000301 core with two turns on its input pair and another on its output pair;
-- Kapton, then Titan RF tape. Where the tape is bonded to ground is still to be settled.
+**Three Castle 10 A BECs fitted 2026-12-22 (Michael); not yet flown.** They replace the Matek PM12S-4A,
+whose OUT-2 let the Pi's supply sag in the 2026-11-29 endurance flight
+(`testing/2026-11-29-tucson-endurance/`). Each BEC has a 5943000301 core with three passes on its
+input pair and another on its output pair. Kapton covers the BEC's own heatshrink, which was cut
+slightly to reach the input ground pad, and a Titan RF tape wrap covers the whole BEC, bonded at one
+point by solder wick to that pad. Michael checked continuity from the wrap to ground and powered the
+drone up with the case open; everything ran normally.
 
-Battery voltage and current still reach the Cube over CAN from the CAN-L4-BM, so taking the
-PM12S-4A out does not affect battery monitoring. The diagram and table above show the old
-arrangement until the change is flown.
+- **Cube power plugs:** only 5 V and ground are wired. The current and voltage sensing pins (3 and 4)
+  are left open on both. PX4 doesn't use them: `BAT1_SOURCE` is 1 (battery data over CAN, from the
+  CAN-L4-BM) and `BAT2_SOURCE` is -1 (off). Checked in log 209 and the PX4 1.17 source.
+- **Checking the redundant supply:** in a PX4 log, `system_power.brick_valid` should read 3 (both
+  inputs good). It read 1 at Cumbria and 2 in November 2026, one input each time. After it reads 3,
+  setting `COM_POWER_COUNT` to 2 makes PX4 refuse to arm if either supply is missing (it is 1 now).
+- **Output voltage, set in Castle Link and measured 2026-12-22:** both Cube BECs set to 5.2 V, measured
+  5.27 V; the Pi's set to 5.1 V, measured 5.15–5.17 V. The Cube accepts 4.1–5.7 V, and PX4 warns
+  outside 4.7–5.4 V.
+- **Limits:** the input maximum is 25.2 V, the same as a full 6S pack, so there is no margin. The
+  continuous rating on 6S is 5 A with airflow; wrapped, inside the fuselage, it will be less.
+  Michael flew wrapped Castle BECs before the change to Matek without heat trouble.
 
 The PM12S-4A replaced a Castle Creations CC BEC 2.0 after the Cumbria fieldwork (November 2025). A colleague reported the Matek UBEC DUO, now
 discontinued, was quieter at VHF; Matek lists the PM12S-4A as its successor. It is a different
@@ -98,7 +110,7 @@ Designed on 2026-11-09; nothing here is measured yet. The reasoning is in `emi-d
 | Lidar window | A port about 20 × 10 mm cut in the shield over the TFMini-S optics, in the belly pan | Size approximate, from Michael 2026-11-10. A slot leaks most when its longest side nears half a wavelength, about 1 m at 150 MHz; 20 mm is about 1/50 of that, so very little gets through *(reasoning, not measured)*. |
 | USB entry | USB bulkhead, back shell bonded all the way round to the shield with Titan conductive tape | Continuity checked from the HF+ antenna-port back shell to the shield. Not yet measured. |
 | CAN-L4-BM | Kapton, then Titan RF tape; short solder-wick strap to a ground pad on the module (not the dead pad) | Grounded to its own ground, not to the vehicle shield. Not yet measured. |
-| PM12S-4A | Kapton, then Titan RF tape; solder-wick strap to the module's ground | Follows Don's treatment of the UBEC DUO, which raised his floor 11 dB bare and 3 dB wrapped. Not yet measured. |
+| Three Castle 10 A BECs | Kapton, then Titan RF tape around the whole BEC; solder wick to its input ground pad (2026-12-22) | Follows Don's treatment of the UBEC DUO, which raised his floor 11 dB bare and 3 dB wrapped. Not yet measured. |
 
 ## Ferrites
 
@@ -113,8 +125,8 @@ in its section 2.3 under the same label.
 | F1 | Battery leads, both together, inside the shield about 1 cm from the XT90 bulkhead | 5943000501 toroid | 2 | Fitted | Keeps noise from inside the shield off the battery leads | Not yet measured |
 | F2 | Each ESC input (DC+, DC−, PWM) where it leaves the fuselage, ×4 | 5943000501 toroid | 2 | Fitted | ESC switching noise; Don fits cores at the same place | Not yet measured |
 | F3 | Each ESC input at the ESC end, ×4 | 5943000501 toroid | 1 | Fitted; keep only if the test shows a benefit (12 g at each arm tip) | Stops ESC noise before the arm wiring radiates it | Not yet measured |
-| F4 | PM12S-4A input pair | 5943000301 toroid | 3 (counted 2026-11-24) | Fitted | Regulator switching noise, as Don treated his UBEC DUO | Not yet measured |
-| F5 | PM12S-4A output pairs (to the Cube; to the Pi 5) | 5943000301 toroid, one per pair | 3 each (counted 2026-11-24) | Fitted | As F4; Don's output cores took 4 dB off his floor | Not yet measured |
+| F4 | Each BEC's input pair, ×3 | 5943000301 toroid | 3 | Fitted 2026-12-22 | Regulator switching noise, as Don treated his UBEC DUO | Not yet measured |
+| F5 | Each BEC's output pair, ×3 | 5943000301 toroid | 3 | Fitted 2026-12-22 | As F4; Don's output cores took 4 dB off his floor | Not yet measured |
 | F6 | SIYI power lead from the distribution board | 5943000301 toroid | 3 (counted 2026-11-24) | Fitted | The SIYI air unit as a source; Don's similar core made no measurable change | Not yet measured |
 | F7 | SIYI UART and S.Bus, one shared core | 5943000301 toroid | 3 | Fitted | Same pair of devices, so sharing a core is safe | Not yet measured |
 | F8 | CAN-L4-BM CAN lead to the Cube, just outside the module's wrap | 5943000301 toroid | 2 | Fitted | Don measured 12 dB from this lead on the same module | Not yet measured |
@@ -131,7 +143,7 @@ and the motor phase wires (Don measured no difference).
 **Checked 2026-11-24 (Michael, drone open):** F6 has 3 passes, not 2. The battery monitor's cores match
 F1 (5943000501, 2 passes on the battery input) and F8 (5943000301, 2 passes on the CAN data lead); its
 output to the distribution board has no core. The HF+'s USB cable is 4.5 mm in outside diameter.
-F4 and F5, the PM12S-4A's input and output cores, have 3 passes each, also counted 2026-11-24. Every
+F4 and F5 were then on the PM12S-4A, 3 passes each; it was replaced on 2026-12-22. Every
 ferrite's turns are now counted.
 
 ## Companion computer

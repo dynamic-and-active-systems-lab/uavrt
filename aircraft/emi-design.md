@@ -79,6 +79,7 @@ These fill blanks on `NAU_VHF_DRONE.md`. All **[USER]** unless marked.
   - Board 30 × 22 × 3 mm, 4 g **[DS: Matek]**.
   - The big pad on the bottom is a dead pad with no circuit connection **[DS: Matek]**. The shield strap is on a proper GND pad (small corner pad next to the CAN ground pin) **[USER, confirmed]**.
   - Don's aircraft uses the same module **[DON]**.
+- **Superseded 2026-12-22:** three Castle Creations 10 A BECs replaced the PM12S-4A (one for the Pi 5, one each for the Cube's POWER1 and POWER2). Everything about the PM12S-4A in this record describes the earlier fit; see the power section of `NAU_VHF_DRONE.md` **[USER]**.
 - **Dual BEC:** Matek **PM12S-4A**, both outputs at 5 V **[USER]**.
   - Input 9–55 V with TVS protection **[DS: Matek]**.
   - OUT-1 selectable 5/6/7.2/12 V (5 V default), PWM-switchable, default ON. OUT-2 fixed 5 V. Each 4 A continuous, 5 A peak **[DS: Matek]**.
